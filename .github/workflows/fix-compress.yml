@@ -1,0 +1,82 @@
+name: Fix compression bugs
+
+on:
+  push:
+    branches: [apk-build-prep]
+    paths:
+      - .github/workflows/fix-compress.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android 36
+        run: sdkmanager "platforms;android-36"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Apply and verify compression fixes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          base = Path("app/src/main/java/com/example/media")
+          manager = base / "VideoCompressionManager.kt"
+          source = manager.read_text(encoding="utf-8")
+          source = source.replace('\\\\$', '$')
+          manager.write_text(source, encoding="utf-8")
+
+          exporter = base / "Media3VideoExporter.kt"
+          source = exporter.read_text(encoding="utf-8")
+          old = """                        if (width >= height && width > cap) effects += Presentation.createForWidth(cap)
+                                  else if (height > width && height > cap) effects += Presentation.createForHeight(cap)"""
+          new = """                        val rotation = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0) % 180 != 0
+                                  val displayedHeight = if (rotation) width else height
+                                  val shortSide = minOf(width, height)
+                                  if (shortSide > cap && displayedHeight > 0) {
+                                      val targetHeight = (displayedHeight.toLong() * cap / shortSide / 2L * 2L)
+                                          .toInt()
+                                          .coerceAtLeast(2)
+                                      effects += Presentation.createForHeight(targetHeight)
+                                  }"""
+          if old in source:
+              source = source.replace(old, new, 1)
+          elif "val shortSide = minOf(width, height)" not in source:
+              raise SystemExit("Resolution block did not match expected old or fixed implementation.")
+          exporter.write_text(source, encoding="utf-8")
+
+          assert '\\\\$' not in manager.read_text(encoding="utf-8"), "Escaped dollar remains in manager."
+          assert "val shortSide = minOf(width, height)" in exporter.read_text(encoding="utf-8")
+          print("Compression source checks passed.")
+          PY
+      - name: Build Debug APK
+        run: bash ./gradlew --no-daemon assembleDebug
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Video-Compressor-fixed-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Commit any workflow-applied source fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/java/com/example/media/VideoCompressionManager.kt app/src/main/java/com/example/media/Media3VideoExporter.kt
+          if git diff --cached --quiet; then
+            echo "Source fixes were already committed; nothing to commit."
+          else
+            git commit -m "Fix output path and rotation-aware resolution cap"
+            git push
+          fi
