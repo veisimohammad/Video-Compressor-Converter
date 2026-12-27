@@ -118,6 +118,14 @@
     <!-- Result Screen -->
     <string name="result_title">Compression Result</string>
     <string name="result_status_ready">Ready for comparison</string>
+    <string name="result_status_processing">Compressing %1$d of %2$d</string>
+    <string name="result_status_complete">Compression completed successfully</string>
+    <string name="result_status_failed">Compression failed</string>
+    <string name="result_current_file">Current file: %1$s</string>
+    <string name="result_output_saved">Saved output: %1$s</string>
+    <string name="result_before_size">Original size</string>
+    <string name="result_after_size">Output size</string>
+    <string name="result_saving_percent">%1$s%% smaller</string>
     <string name="result_before_label">Before</string>
     <string name="result_after_label">After</string>
     <string name="result_saved_label">Space Saved</string>
@@ -125,7 +133,7 @@
     <string name="result_compare_original">Original</string>
     <string name="result_compare_compressed">Compressed</string>
     <string name="result_compare_hint">Drag the divider to compare frame sharpness once a video is compressed.</string>
-    <string name="result_empty_file_note">No compressed file yet. Play and Share activate when encoding completes in Stage 2.</string>
+    <string name="result_empty_file_note">Output files are saved in the VideoCompressor folder. The original files remain unchanged.</string>
     <string name="result_larger_warning">Warning: Compressed file is larger than the original. Keep the original or lower the bitrate.</string>
     <string name="result_saved_mediastore">Saved as a new MP4 via MediaStore. Original file is untouched.</string>
 

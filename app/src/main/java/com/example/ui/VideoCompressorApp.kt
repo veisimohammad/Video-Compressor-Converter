@@ -22,6 +22,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import android.content.Intent
+import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -249,7 +250,10 @@ fun VideoCompressorApp(
                             onKeepAudioChange = viewModel::setKeepAudio,
                             onPickVideo = onPickVideo,
                             onOpenPreview = { navController.navigate(AppRoutes.PREVIEW) },
-                            onOpenResult = { navController.navigate(AppRoutes.RESULT) },
+                            onOpenResult = {
+                                viewModel.startCompression(context, uiState)
+                                navController.navigate(AppRoutes.RESULT)
+                            },
                         )
                     }
                     composable(AppRoutes.PREVIEW) {
@@ -258,7 +262,10 @@ fun VideoCompressorApp(
                             onBack = { navController.popBackStack() },
                             onTogglePlay = viewModel::togglePreviewPlayback,
                             onSeek = viewModel::setPreviewProgress,
-                            onStartCompression = { navController.navigate(AppRoutes.RESULT) },
+                            onStartCompression = {
+                                viewModel.startCompression(context, uiState)
+                                navController.navigate(AppRoutes.RESULT)
+                            },
                         )
                     }
                     composable(AppRoutes.RESULT) {
@@ -266,6 +273,21 @@ fun VideoCompressorApp(
                             uiState = uiState,
                             onBack = { navController.popBackStack() },
                             onDividerChange = viewModel::setCompareDividerFraction,
+                            onOpenOutput = { rawUri ->
+                                val intent = Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(Uri.parse(rawUri), "video/mp4")
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                runCatching { context.startActivity(intent) }
+                            },
+                            onShareOutput = { rawUri ->
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "video/mp4"
+                                    putExtra(Intent.EXTRA_STREAM, Uri.parse(rawUri))
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(Intent.createChooser(intent, null))
+                            },
                             onDone = {
                                 navController.navigate(AppRoutes.HOME) {
                                     popUpTo(navController.graph.findStartDestination().id) {

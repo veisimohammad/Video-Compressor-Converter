@@ -1,6 +1,10 @@
 package com.example.ui.state
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.media3.common.util.UnstableApi
+import com.example.media.VideoCompressionManager
 import com.example.ui.model.AppLanguage
 import com.example.ui.model.AppUiState
 import com.example.ui.model.SelectedVideo
@@ -15,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class MainViewModel : ViewModel() {
 
@@ -32,6 +37,41 @@ class MainViewModel : ViewModel() {
 
     fun setSelectedVideo(uri: String?, displayName: String?, sizeBytes: Long?) {
         setSelectedVideos(if (uri == null) emptyList() else listOf(SelectedVideo(uri, displayName ?: "video", sizeBytes)))
+    }
+
+
+    @OptIn(UnstableApi::class)
+    fun startCompression(context: Context, snapshot: AppUiState) {
+        if (_uiState.value.isCompressing) return
+        val videos = snapshot.selectedVideos
+        if (videos.isEmpty()) {
+            _uiState.update { it.copy(compressionError = "No video selected.") }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isCompressing = true, compressionProgress = 0f,
+                    compressionCurrentIndex = 0, compressionTotalCount = videos.size,
+                    compressionCurrentName = "", compressionError = null, compressedVideos = emptyList())
+            }
+            try {
+                val outputs = VideoCompressionManager(context.applicationContext).compressBatch(videos, snapshot) { completed, total, currentName ->
+                    _uiState.update {
+                        it.copy(compressionCurrentIndex = completed, compressionTotalCount = total,
+                            compressionCurrentName = currentName,
+                            compressionProgress = if (total == 0) 0f else completed.toFloat() / total)
+                    }
+                }
+                _uiState.update {
+                    it.copy(isCompressing = false, compressionProgress = 1f,
+                        compressionCurrentIndex = outputs.size, compressedVideos = outputs)
+                }
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(isCompressing = false, compressionError = error.localizedMessage ?: error.javaClass.simpleName)
+                }
+            }
+        }
     }
 
     fun setLanguage(language: AppLanguage) {

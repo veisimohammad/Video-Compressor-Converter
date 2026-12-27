@@ -29,7 +29,9 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.UnfoldMore
+import android.text.format.Formatter
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -42,6 +44,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -64,9 +67,19 @@ fun ResultScreen(
     uiState: AppUiState,
     onBack: () -> Unit,
     onDividerChange: (Float) -> Unit,
+    onOpenOutput: (String) -> Unit,
+    onShareOutput: (String) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val latestOutput = uiState.compressedVideos.lastOrNull()
+    val originalSize = latestOutput?.originalSizeBytes
+    val compressedSize = latestOutput?.compressedSizeBytes
+    val savedPercent = if (originalSize != null && originalSize > 0L && compressedSize != null) {
+        (((originalSize - compressedSize).toDouble() / originalSize) * 100.0).coerceAtLeast(0.0).toInt().toString()
+    } else null
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -90,6 +103,53 @@ fun ResultScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = when {
+                                    uiState.isCompressing -> stringResource(R.string.result_status_processing, uiState.compressionCurrentIndex + 1, uiState.compressionTotalCount)
+                                    uiState.compressionError != null -> stringResource(R.string.result_status_failed)
+                                    uiState.compressedVideos.isNotEmpty() -> stringResource(R.string.result_status_complete)
+                                    else -> stringResource(R.string.result_status_ready)
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (uiState.isCompressing) {
+                                LinearProgressIndicator(
+                                    progress = { uiState.compressionProgress.coerceIn(0f, 1f) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                if (uiState.compressionCurrentName.isNotBlank()) {
+                                    Text(
+                                        text = stringResource(R.string.result_current_file, uiState.compressionCurrentName),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                            uiState.compressionError?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            }
+                            uiState.compressedVideos.forEach { output ->
+                                Text(
+                                    text = stringResource(R.string.result_output_saved, output.displayName),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    }
+                }
+
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -97,17 +157,17 @@ fun ResultScreen(
                     ) {
                         MetricCard(
                             label = stringResource(R.string.result_before_label),
-                            value = stringResource(R.string.placeholder_dash),
+                            value = originalSize?.let { Formatter.formatShortFileSize(context, it) } ?: stringResource(R.string.placeholder_dash),
                             modifier = Modifier.weight(1f),
                         )
                         MetricCard(
                             label = stringResource(R.string.result_after_label),
-                            value = stringResource(R.string.placeholder_dash),
+                            value = compressedSize?.let { Formatter.formatShortFileSize(context, it) } ?: stringResource(R.string.placeholder_dash),
                             modifier = Modifier.weight(1f),
                         )
                         MetricCard(
                             label = stringResource(R.string.result_saved_label),
-                            value = stringResource(R.string.placeholder_dash),
+                            value = savedPercent?.let { "$it%" } ?: stringResource(R.string.placeholder_dash),
                             accent = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -161,8 +221,8 @@ fun ResultScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         OutlinedButton(
-                            onClick = {},
-                            enabled = false,
+                            onClick = { latestOutput?.let { onOpenOutput(it.uri) } },
+                            enabled = latestOutput != null,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
                                 .weight(1f)
@@ -178,8 +238,8 @@ fun ResultScreen(
                             Text(text = stringResource(R.string.action_play))
                         }
                         OutlinedButton(
-                            onClick = {},
-                            enabled = false,
+                            onClick = { latestOutput?.let { onShareOutput(it.uri) } },
+                            enabled = latestOutput != null,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
                                 .weight(1f)

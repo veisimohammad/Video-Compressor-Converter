@@ -1,84 +1,97 @@
 package com.example.media
-
 import android.content.Context
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.transformer.Composition
+import androidx.media3.effect.Presentation
+import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
-/**
- * Small adapter around AndroidX Media3 Transformer.
- *
- * The caller owns the output path and should use an app-private or MediaStore
- * destination. Transformer callbacks are delivered on its application thread.
- */
+data class VideoExportSettings(
+    val videoMimeType: String,
+    val bitrateBps: Int,
+    val frameRate: Int,
+    val keepAudio: Boolean,
+    val maxDimension: Int?,
+)
+
 @UnstableApi
 class Media3VideoExporter(context: Context) {
-
     private val appContext = context.applicationContext
     private var activeTransformer: Transformer? = null
 
-    interface Listener {
-        fun onCompleted(result: ExportResult)
-        fun onError(exception: ExportException)
-    }
-
-    fun export(
-        inputUri: Uri,
-        outputPath: String,
-        videoMimeType: String = MimeTypes.VIDEO_H264,
-        keepAudio: Boolean = true,
-        listener: Listener,
-    ) {
-        check(activeTransformer == null) { "An export is already running." }
-
-        val editedMediaItem = EditedMediaItem.Builder(
-            MediaItem.fromUri(inputUri),
-        ).setRemoveAudio(!keepAudio).build()
-
-        val transformer = Transformer.Builder(appContext)
-            .setVideoMimeType(videoMimeType)
-            .setAudioMimeType(MimeTypes.AUDIO_AAC)
-            .addListener(
-                object : Transformer.Listener {
-                    override fun onCompleted(
-                        composition: Composition,
-                        exportResult: ExportResult,
-                    ) {
-                        activeTransformer = null
-                        listener.onCompleted(exportResult)
+    suspend fun export(inputUri: Uri, outputPath: String, settings: VideoExportSettings): ExportResult =
+        suspendCancellableCoroutine { continuation ->
+            if (activeTransformer != null) {
+                continuation.resumeWithException(IllegalStateException("An export is already running."))
+                return@suspendCancellableCoroutine
+            }
+            try {
+                val effects = mutableListOf<androidx.media3.effect.Effect>()
+                settings.maxDimension?.let { cap ->
+                    val retriever = MediaMetadataRetriever()
+                    try {
+                        retriever.setDataSource(appContext, inputUri)
+                        val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+                        val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+                        if (width >= height && width > cap) effects += Presentation.createForWidth(cap)
+                        else if (height > width && height > cap) effects += Presentation.createForHeight(cap)
+                    } catch (_: Exception) {
+                    } finally {
+                        try { retriever.release() } catch (_: Exception) { }
                     }
-
-                    override fun onError(
-                        composition: Composition,
-                        exportResult: ExportResult,
-                        exportException: ExportException,
-                    ) {
-                        activeTransformer = null
-                        listener.onError(exportException)
-                    }
-                },
-            )
-            .build()
-
-        activeTransformer = transformer
-        try {
-            transformer.start(editedMediaItem, outputPath)
-        } catch (error: Throwable) {
-            activeTransformer = null
-            throw error
+                }
+                val item = EditedMediaItem.Builder(MediaItem.fromUri(inputUri))
+                    .setRemoveAudio(!settings.keepAudio)
+                    .setFrameRate(settings.frameRate.coerceIn(1, 60))
+                    .setEffects(Effects(emptyList(), effects))
+                    .build()
+                val encoderFactory = DefaultEncoderFactory.Builder(appContext)
+                    .setRequestedVideoEncoderSettings(
+                        VideoEncoderSettings.Builder()
+                            .setBitrate(settings.bitrateBps.coerceIn(250_000, 40_000_000))
+                            .build(),
+                    )
+                    .build()
+                val transformer = Transformer.Builder(appContext)
+                    .setVideoMimeType(settings.videoMimeType)
+                    .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                    .setEncoderFactory(encoderFactory)
+                    .addListener(object : Transformer.Listener {
+                        override fun onCompleted(composition: androidx.media3.transformer.Composition, exportResult: ExportResult) {
+                            activeTransformer = null
+                            if (continuation.isActive) continuation.resume(exportResult)
+                        }
+                        override fun onError(composition: androidx.media3.transformer.Composition, exportResult: ExportResult, exportException: ExportException) {
+                            activeTransformer = null
+                            if (continuation.isActive) continuation.resumeWithException(exportException)
+                        }
+                    })
+                    .build()
+                activeTransformer = transformer
+                continuation.invokeOnCancellation {
+                    transformer.cancel()
+                    activeTransformer = null
+                }
+                transformer.start(item, outputPath)
+            } catch (error: Throwable) {
+                activeTransformer = null
+                if (continuation.isActive) continuation.resumeWithException(error)
+            }
         }
-    }
 
     fun cancel() {
         activeTransformer?.cancel()
         activeTransformer = null
     }
-
-    fun isExporting(): Boolean = activeTransformer != null
 }
