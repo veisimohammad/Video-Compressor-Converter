@@ -151,13 +151,26 @@
     <string name="settings_hevc_unavailable">در این دستگاه پشتیبانی نمی‌شود</string>
     <string name="settings_h264_encoder">انکودر H.264 (AVC)</string>
     <string name="settings_h264_available">در این دستگاه پشتیبانی می‌شود</string>
-    <string name="settings_section_about">حریم خصوصی و ایمنی</string>
+    <string name="settings_section_privacy">حریم خصوصی و ایمنی</string>
     <string name="settings_offline_title">کاملاً آفلاین</string>
     <string name="settings_offline_desc">بدون آپلود ابری، حساب کاربری، ردیابی، تبلیغات یا کلید API. تمام پردازش‌ها با AndroidX Media3 روی دستگاه انجام می‌شود.</string>
     <string name="settings_storage_title">ذخیره‌سازی غیرمخرب</string>
     <string name="settings_storage_desc">خروجی‌ها در فایل MP4 جدید در MediaStore ذخیره می‌شوند. فایل اصلی هرگز بازنویسی یا حذف نمی‌شود.</string>
     <string name="settings_version_label">نسخه</string>
-    <string name="settings_version_value">۱.۰ (مرحله ۱)</string>
+    <string name="settings_version_value">۱.۰</string>
+    <string name="about_entry_section">درباره برنامه</string>
+    <string name="about_entry_desc">معرفی سازنده، اطلاعات برنامه و نسخه</string>
+    <string name="about_title">درباره ما</string>
+    <string name="about_tagline">ابزاری خصوصی برای فشرده‌سازی و تبدیل ویدیو روی دستگاه شما</string>
+    <string name="about_creator_label">طراح و توسعه‌دهنده</string>
+    <string name="about_creator_name">مهندس محمد ویسی</string>
+    <string name="about_creator_role">توسعه‌دهنده اپلیکیشن</string>
+    <string name="about_education_label">مدارک تحصیلی</string>
+    <string name="about_degree_master">کارشناسی ارشد مهندسی الکترونیک</string>
+    <string name="about_degree_bachelor">کارشناسی مهندسی نرم‌افزار</string>
+    <string name="about_app_info_label">معرفی برنامه</string>
+    <string name="about_description">این برنامه برای فشرده‌سازی و تبدیل ویدیوها مستقیماً روی دستگاه طراحی شده است. امکان انتخاب کیفیت خروجی، وضوح تصویر، بیت‌ریت و کدک‌های پشتیبانی‌شده را فراهم می‌کند. پردازش به‌صورت محلی و بدون نیاز به بارگذاری ابری یا حساب کاربری انجام می‌شود و فایل خروجی جدا از ویدیوی اصلی ذخیره خواهد شد تا نسخه اصلی محفوظ بماند.</string>
+    <string name="about_version">نسخه %1$s</string>
 
     <!-- Units & Formatting -->
     <string name="unit_mb">%1$s مگابایت</string>
