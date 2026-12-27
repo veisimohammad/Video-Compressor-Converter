@@ -125,6 +125,7 @@ data class AppUiState(
     val statusBannerMessage: Int? = null,
     val isCompressing: Boolean = false,
     val compressionProgress: Float = 0f,
+    val isCompressionCancelled: Boolean = false,
     val compressionCurrentIndex: Int = 0,
     val compressionTotalCount: Int = 0,
     val compressionCurrentName: String = "",
