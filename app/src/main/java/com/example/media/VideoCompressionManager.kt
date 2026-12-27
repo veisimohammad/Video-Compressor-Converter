@@ -37,7 +37,7 @@ class VideoCompressionManager(context: Context) {
             onProgress(index, videos.size, video.displayName)
             val inputUri = Uri.parse(video.uri)
             val outputName = buildOutputName(video.displayName)
-            val tempFile = File(appContext.cacheDir, "encode_\${System.nanoTime()}.mp4")
+            val tempFile = File(appContext.cacheDir, "encode_${System.nanoTime()}.mp4")
             try {
                 val durationMs = readDuration(inputUri)
                 exporter.export(
@@ -94,7 +94,7 @@ class VideoCompressionManager(context: Context) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "\${Environment.DIRECTORY_MOVIES}/VideoCompressor")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/VideoCompressor")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val resolver = appContext.contentResolver
@@ -119,7 +119,7 @@ class VideoCompressionManager(context: Context) {
             FileInputStream(source).use { input ->
                 FileOutputStream(destination).use { output -> input.copyTo(output) }
             }
-            FileProvider.getUriForFile(appContext, "\${appContext.packageName}.fileprovider", destination)
+            FileProvider.getUriForFile(appContext, "${appContext.packageName}.fileprovider", destination)
         }
     }
 
@@ -129,6 +129,6 @@ class VideoCompressionManager(context: Context) {
             .take(60)
             .ifBlank { "video" }
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        return "\${base}_compressed_$stamp.mp4"
+        return "${base}_compressed_$stamp.mp4"
     }
 }
