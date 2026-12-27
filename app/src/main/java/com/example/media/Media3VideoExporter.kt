@@ -44,8 +44,15 @@ class Media3VideoExporter(context: Context) {
                         retriever.setDataSource(appContext, inputUri)
                         val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
                         val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
-                        if (width >= height && width > cap) effects += Presentation.createForWidth(cap)
-                        else if (height > width && height > cap) effects += Presentation.createForHeight(cap)
+                        val rotation = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0) % 180 != 0
+                        val displayedHeight = if (rotation) width else height
+                        val shortSide = minOf(width, height)
+                        if (shortSide > cap && displayedHeight > 0) {
+                            val targetHeight = (displayedHeight.toLong() * cap / shortSide / 2L * 2L)
+                                .toInt()
+                                .coerceAtLeast(2)
+                            effects += Presentation.createForHeight(targetHeight)
+                        }
                     } catch (_: Exception) {
                     } finally {
                         try { retriever.release() } catch (_: Exception) { }
