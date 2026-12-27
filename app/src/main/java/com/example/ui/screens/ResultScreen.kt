@@ -30,6 +30,9 @@ import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.UnfoldMore
 import android.text.format.Formatter
+import android.net.Uri
+import android.widget.MediaController
+import android.widget.VideoView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
 import com.example.ui.components.InfoPill
 import com.example.ui.components.PrimaryBottomActionBar
@@ -69,6 +73,7 @@ fun ResultScreen(
     onDividerChange: (Float) -> Unit,
     onOpenOutput: (String) -> Unit,
     onShareOutput: (String) -> Unit,
+    onCancelCompression: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -117,6 +122,7 @@ fun ResultScreen(
                             Text(
                                 text = when {
                                     uiState.isCompressing -> stringResource(R.string.result_status_processing, uiState.compressionCurrentIndex + 1, uiState.compressionTotalCount)
+                                    uiState.isCompressionCancelled -> stringResource(R.string.result_status_cancelled)
                                     uiState.compressionError != null -> stringResource(R.string.result_status_failed)
                                     uiState.compressedVideos.isNotEmpty() -> stringResource(R.string.result_status_complete)
                                     else -> stringResource(R.string.result_status_ready)
@@ -129,11 +135,22 @@ fun ResultScreen(
                                     progress = { uiState.compressionProgress.coerceIn(0f, 1f) },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
+                                Text(
+                                    text = "${(uiState.compressionProgress * 100).toInt().coerceIn(0, 100)}%",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
                                 if (uiState.compressionCurrentName.isNotBlank()) {
                                     Text(
                                         text = stringResource(R.string.result_current_file, uiState.compressionCurrentName),
                                         style = MaterialTheme.typography.bodySmall,
                                     )
+                                }
+                                OutlinedButton(
+                                    onClick = onCancelCompression,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.action_cancel))
                                 }
                             }
                             uiState.compressionError?.let {
@@ -201,10 +218,18 @@ fun ResultScreen(
                                 )
                             }
 
-                            ComparisonSplitFrame(
-                                dividerFraction = uiState.compareDividerFraction,
-                                onDividerChange = onDividerChange,
-                            )
+                            if (latestOutput != null) {
+                                ComparisonVideoPair(
+                                    originalUri = latestOutput.originalUri,
+                                    compressedUri = latestOutput.uri,
+                                )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.result_compare_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
 
                             Text(
                                 text = stringResource(R.string.result_compare_hint),
@@ -348,108 +373,53 @@ private fun MetricCard(
 }
 
 @Composable
-private fun ComparisonSplitFrame(
-    dividerFraction: Float,
-    onDividerChange: (Float) -> Unit,
+private fun ComparisonVideoPair(
+    originalUri: String,
+    compressedUri: String,
 ) {
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val density = LocalDensity.current
-
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF0E111D))
-            .pointerInput(isRtl, dividerFraction) {
-                detectHorizontalDragGestures { change, dragAmount ->
-                    change.consume()
-                    val delta = if (isRtl) -dragAmount else dragAmount
-                    if (size.width > 0) {
-                        onDividerChange(dividerFraction + (delta / size.width.toFloat()))
-                    }
-                }
-            }
-            .testTag("comparison_split_frame"),
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        val fullWidthPx = with(density) { maxWidth.toPx() }
-        val handleSizeDp = 36.dp
-        val handleSizePx = with(density) { handleSizeDp.toPx() }
-        val splitPx = (fullWidthPx * dividerFraction).roundToInt()
-
-        // Left / Start panel (Original)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(dividerFraction)
-                .fillMaxHeight()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(HeroGradientStart.copy(alpha = 0.85f), Color(0xFF15192B)),
-                    ),
-                ),
-            contentAlignment = Alignment.TopStart,
-        ) {
-            InfoPill(
-                text = stringResource(R.string.result_compare_original),
-                containerColor = Color.Black.copy(alpha = 0.45f),
-                contentColor = Color.White,
-                modifier = Modifier.padding(10.dp),
-            )
-        }
-
-        // Right / End panel (Compressed)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(1f - dividerFraction)
-                .fillMaxHeight()
-                .align(Alignment.CenterEnd)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(HeroGradientEnd.copy(alpha = 0.85f), Color(0xFF0D1F21)),
-                    ),
-                ),
-            contentAlignment = Alignment.TopEnd,
-        ) {
-            InfoPill(
-                text = stringResource(R.string.result_compare_compressed),
-                containerColor = Color.Black.copy(alpha = 0.45f),
-                contentColor = Color.White,
-                modifier = Modifier.padding(10.dp),
-            )
-        }
-
-        // Vertical divider line
-        Box(
-            modifier = Modifier
-                .offset { IntOffset(x = splitPx - 1, y = 0) }
-                .width(2.dp)
-                .fillMaxHeight()
-                .background(Color.White.copy(alpha = 0.9f)),
+        ComparisonVideoPanel(
+            label = stringResource(R.string.result_compare_original),
+            uri = originalUri,
+            modifier = Modifier.weight(1f),
         )
+        ComparisonVideoPanel(
+            label = stringResource(R.string.result_compare_compressed),
+            uri = compressedUri,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
 
-        // Draggable handle circle
-        Box(
+@Composable
+private fun ComparisonVideoPanel(
+    label: String,
+    uri: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        AndroidView(
             modifier = Modifier
-                .align(Alignment.CenterStart)
-                .offset {
-                    IntOffset(
-                        x = (splitPx - handleSizePx / 2f).roundToInt(),
-                        y = 0,
-                    )
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(12.dp)),
+            factory = { context ->
+                VideoView(context).apply {
+                    tag = uri
+                    setVideoURI(Uri.parse(uri))
+                    setMediaController(MediaController(context).also { it.setAnchorView(this) })
                 }
-                .size(handleSizeDp)
-                .clip(CircleShape)
-                .background(Color.White),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.UnfoldMore,
-                contentDescription = stringResource(R.string.action_compare),
-                tint = HeroGradientStart,
-                modifier = Modifier
-                    .size(20.dp)
-                    .rotate(90f),
-            )
-        }
+            },
+            update = { videoView ->
+                if (videoView.tag != uri) {
+                    videoView.tag = uri
+                    videoView.setVideoURI(Uri.parse(uri))
+                }
+            },
+        )
     }
 }
