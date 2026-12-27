@@ -18,6 +18,7 @@ object AppRoutes {
     const val QUEUE = "queue"
     const val HISTORY = "history"
     const val SETTINGS = "settings"
+    const val ABOUT = "about"
     const val CONFIGURE = "configure"
     const val PREVIEW = "preview"
     const val RESULT = "result"
