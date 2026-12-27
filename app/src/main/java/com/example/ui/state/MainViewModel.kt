@@ -1,6 +1,8 @@
 package com.example.ui.state
 
 import android.content.Context
+import android.content.ContentUris
+import android.provider.MediaStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
@@ -10,6 +12,7 @@ import com.example.ui.model.AppUiState
 import com.example.ui.model.SelectedVideo
 import com.example.ui.model.CompressionPreset
 import com.example.ui.model.DeviceCodecSupport
+import com.example.ui.model.DeviceVideo
 import com.example.ui.model.OutputMode
 import com.example.ui.model.QueueFilter
 import com.example.ui.model.ResolutionCap
@@ -30,6 +33,62 @@ class MainViewModel : ViewModel() {
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
     private var compressionJob: Job? = null
+
+    fun loadDeviceVideos(context: Context) {
+        if (_uiState.value.isLoadingDeviceVideos) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingDeviceVideos = true, deviceVideosError = null) }
+            try {
+                val videos = withContext(Dispatchers.IO) {
+                    val result = mutableListOf<DeviceVideo>()
+                    val projection = arrayOf(
+                        MediaStore.Video.Media._ID,
+                        MediaStore.Video.Media.DISPLAY_NAME,
+                        MediaStore.Video.Media.SIZE,
+                        MediaStore.Video.Media.DURATION,
+                        MediaStore.Video.Media.WIDTH,
+                        MediaStore.Video.Media.HEIGHT,
+                    )
+                    context.applicationContext.contentResolver.query(
+                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                        projection,
+                        null,
+                        null,
+                        "${MediaStore.Video.Media.DATE_ADDED} DESC",
+                    )?.use { cursor ->
+                        val idIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
+                        val nameIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
+                        val sizeIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
+                        val durationIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
+                        val widthIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.WIDTH)
+                        val heightIndex = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.HEIGHT)
+                        while (cursor.moveToNext()) {
+                            val id = cursor.getLong(idIndex)
+                            result += DeviceVideo(
+                                uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id).toString(),
+                                displayName = cursor.getString(nameIndex) ?: "video",
+                                sizeBytes = cursor.getLong(sizeIndex),
+                                durationMs = cursor.getLong(durationIndex),
+                                width = cursor.getInt(widthIndex),
+                                height = cursor.getInt(heightIndex),
+                            )
+                        }
+                    }
+                    result
+                }
+                _uiState.update { it.copy(deviceVideos = videos, isLoadingDeviceVideos = false) }
+            } catch (error: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingDeviceVideos = false,
+                        deviceVideosError = error.localizedMessage ?: "Unable to read device videos.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun refreshDeviceVideos(context: Context) = loadDeviceVideos(context)
 
     fun setSelectedVideos(videos: List<SelectedVideo>) {
         val first = videos.firstOrNull()
