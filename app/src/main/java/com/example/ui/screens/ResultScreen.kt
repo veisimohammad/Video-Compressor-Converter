@@ -79,8 +79,13 @@ fun ResultScreen(
 ) {
     val context = LocalContext.current
     val latestOutput = uiState.compressedVideos.lastOrNull()
-    val originalSize = latestOutput?.originalSizeBytes
-    val compressedSize = latestOutput?.compressedSizeBytes
+    val originalSize = if (uiState.compressedVideos.size > 1 &&
+        uiState.compressedVideos.all { it.originalSizeBytes != null }) {
+        uiState.compressedVideos.sumOf { it.originalSizeBytes ?: 0L }
+    } else latestOutput?.originalSizeBytes
+    val compressedSize = if (uiState.compressedVideos.size > 1) {
+        uiState.compressedVideos.sumOf { it.compressedSizeBytes }
+    } else latestOutput?.compressedSizeBytes
     val savedPercent = if (originalSize != null && originalSize > 0L && compressedSize != null) {
         (((originalSize - compressedSize).toDouble() / originalSize) * 100.0).coerceAtLeast(0.0).toInt().toString()
     } else null
