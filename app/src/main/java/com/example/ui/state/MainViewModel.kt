@@ -18,6 +18,8 @@ import com.example.ui.model.VideoCodecOption
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -27,6 +29,7 @@ class MainViewModel : ViewModel() {
         AppUiState(deviceCodecSupport = DeviceCodecSupport.detect()),
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
+    private var compressionJob: Job? = null
 
     fun setSelectedVideos(videos: List<SelectedVideo>) {
         val first = videos.firstOrNull()
@@ -48,30 +51,68 @@ class MainViewModel : ViewModel() {
             _uiState.update { it.copy(compressionError = "No video selected.") }
             return
         }
-        viewModelScope.launch {
+        compressionJob = viewModelScope.launch {
             _uiState.update {
-                it.copy(isCompressing = true, compressionProgress = 0f,
-                    compressionCurrentIndex = 0, compressionTotalCount = videos.size,
-                    compressionCurrentName = "", compressionError = null, compressedVideos = emptyList())
+                it.copy(
+                    isCompressing = true,
+                    isCompressionCancelled = false,
+                    compressionProgress = 0f,
+                    compressionCurrentIndex = 0,
+                    compressionTotalCount = videos.size,
+                    compressionCurrentName = "",
+                    compressionError = null,
+                    compressedVideos = emptyList(),
+                )
             }
             try {
-                val outputs = VideoCompressionManager(context.applicationContext).compressBatch(videos, snapshot) { completed, total, currentName ->
-                    _uiState.update {
-                        it.copy(compressionCurrentIndex = completed, compressionTotalCount = total,
-                            compressionCurrentName = currentName,
-                            compressionProgress = if (total == 0) 0f else completed.toFloat() / total)
-                    }
-                }
+                VideoCompressionManager(context.applicationContext).compressBatch(
+                    videos,
+                    snapshot,
+                    onProgress = { completed, total, currentName, fileProgress ->
+                        _uiState.update {
+                            val aggregate = if (total == 0) 0f else
+                                ((completed.toFloat() + fileProgress.coerceIn(0f, 1f)) / total)
+                            it.copy(
+                                compressionCurrentIndex = completed,
+                                compressionTotalCount = total,
+                                compressionCurrentName = currentName,
+                                compressionProgress = aggregate.coerceIn(0f, 1f),
+                            )
+                        }
+                    },
+                    onOutput = { output ->
+                        _uiState.update { state ->
+                            state.copy(compressedVideos = state.compressedVideos + output)
+                        }
+                    },
+                )
                 _uiState.update {
-                    it.copy(isCompressing = false, compressionProgress = 1f,
-                        compressionCurrentIndex = outputs.size, compressedVideos = outputs)
+                    it.copy(
+                        isCompressing = false,
+                        compressionProgress = 1f,
+                        compressionCurrentIndex = videos.size,
+                    )
+                }
+            } catch (_: CancellationException) {
+                _uiState.update {
+                    it.copy(isCompressing = false, isCompressionCancelled = true)
                 }
             } catch (error: Exception) {
                 _uiState.update {
-                    it.copy(isCompressing = false, compressionError = error.localizedMessage ?: error.javaClass.simpleName)
+                    it.copy(
+                        isCompressing = false,
+                        compressionError = error.localizedMessage ?: error.javaClass.simpleName,
+                    )
                 }
+            } finally {
+                compressionJob = null
             }
         }
+    }
+
+    fun cancelCompression() {
+        if (!_uiState.value.isCompressing) return
+        compressionJob?.cancel()
     }
 
     fun setLanguage(language: AppLanguage) {
