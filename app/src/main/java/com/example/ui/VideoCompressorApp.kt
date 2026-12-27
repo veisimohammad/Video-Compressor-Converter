@@ -21,15 +21,24 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import android.Manifest
+import android.app.Activity
+import android.app.RecoverableSecurityException
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.net.Uri
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -40,10 +49,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ui.model.AppUiState
 import com.example.ui.model.SelectedVideo
+import com.example.ui.model.DeviceVideo
 import com.example.ui.navigation.AppRoutes
 import com.example.ui.navigation.TopLevelDestination
 import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.ConfigureScreen
+import com.example.ui.screens.DeviceVideosScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.PreviewScreen
@@ -60,6 +71,65 @@ fun VideoCompressorApp(
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
+    val libraryPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        if (grants.values.any { it }) viewModel.loadDeviceVideos(context)
+    }
+    val deleteIntentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) viewModel.refreshDeviceVideos(context)
+    }
+    val openDeviceLibrary: () -> Unit = {
+        val permissions = when {
+            Build.VERSION.SDK_INT >= 34 -> arrayOf(
+                Manifest.permission.READ_MEDIA_VIDEO,
+                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+            )
+            Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
+            Build.VERSION.SDK_INT >= 29 -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+            else -> arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            )
+        }
+        val hasAccess = permissions.any { permission ->
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+        }
+        if (hasAccess) {
+            viewModel.loadDeviceVideos(context)
+            navController.navigate("device_videos")
+        } else {
+            libraryPermissionLauncher.launch(permissions)
+        }
+    }
+    val deleteDeviceVideo: (DeviceVideo) -> Unit = { video ->
+        val uri = Uri.parse(video.uri)
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                val request = MediaStore.createDeleteRequest(context.contentResolver, listOf(uri))
+                deleteIntentLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+            } else {
+                try {
+                    context.contentResolver.delete(uri, null, null)
+                    viewModel.refreshDeviceVideos(context)
+                } catch (securityError: SecurityException) {
+                    if (Build.VERSION.SDK_INT == 29 && securityError is RecoverableSecurityException) {
+                        deleteIntentLauncher.launch(
+                            IntentSenderRequest.Builder(
+                                securityError.userAction.actionIntent.intentSender,
+                            ).build(),
+                        )
+                    } else {
+                        throw securityError
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            viewModel.refreshDeviceVideos(context)
+        }
+    }
     val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             val selectedVideos = uris.map { uri ->
@@ -209,6 +279,23 @@ fun VideoCompressorApp(
                             onOpenConfigure = { navController.navigate(AppRoutes.CONFIGURE) },
                             onPickVideo = onPickVideo,
                             onOpenQueue = { navigateTopLevel(AppRoutes.QUEUE) },
+                            onOpenDeviceVideos = openDeviceLibrary,
+                        )
+                    }
+                    composable("device_videos") {
+                        DeviceVideosScreen(
+                            videos = uiState.deviceVideos,
+                            isLoading = uiState.isLoadingDeviceVideos,
+                            error = uiState.deviceVideosError,
+                            onBack = { navController.popBackStack() },
+                            onRefresh = { viewModel.loadDeviceVideos(context) },
+                            onSelect = { video ->
+                                viewModel.setSelectedVideos(
+                                    listOf(SelectedVideo(video.uri, video.displayName, video.sizeBytes)),
+                                )
+                                navController.navigate(AppRoutes.CONFIGURE)
+                            },
+                            onDelete = deleteDeviceVideo,
                         )
                     }
                     composable(AppRoutes.QUEUE) {
