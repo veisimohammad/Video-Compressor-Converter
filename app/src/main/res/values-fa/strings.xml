@@ -46,6 +46,11 @@
     <string name="home_rule_aspect">حفظ نسبت تصویر، چرخش و حداکثر رزولوشن</string>
     <string name="home_rule_no_upscale">ویدیوهای کوچک‌تر هرگز بزرگ‌نمایی نمی‌شوند</string>
     <string name="home_picker_notice">برای شروع، ویدیوهای موردنظر را از حافظه گوشی انتخاب کنید.</string>
+    <string name="home_device_videos">مشاهده ویدیوهای موجود در گوشی</string>
+    <string name="device_videos_title">ویدیوهای دستگاه</string>
+    <string name="device_videos_empty">ویدیویی در حافظه دستگاه پیدا نشد.</string>
+    <string name="action_refresh">به‌روزرسانی</string>
+    <string name="action_delete_video">حذف ویدیو</string>
 
     <!-- Presets -->
     <string name="preset_high_quality">کیفیت بالا</string>
@@ -121,6 +126,7 @@
     <string name="result_status_processing">در حال فشرده‌سازی %1$d از %2$d</string>
     <string name="result_status_complete">فشرده‌سازی با موفقیت انجام شد</string>
     <string name="result_status_failed">فشرده‌سازی ناموفق بود</string>
+    <string name="result_status_cancelled">فشرده‌سازی لغو شد</string>
     <string name="result_current_file">فایل فعلی: %1$s</string>
     <string name="result_output_saved">خروجی ذخیره شد: %1$s</string>
     <string name="result_before_size">حجم اولیه</string>
