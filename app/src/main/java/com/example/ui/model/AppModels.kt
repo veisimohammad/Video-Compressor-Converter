@@ -92,10 +92,21 @@ data class SelectedVideo(
 )
 
 @Immutable
+data class DeviceVideo(
+    val uri: String,
+    val displayName: String,
+    val sizeBytes: Long,
+    val durationMs: Long,
+    val width: Int,
+    val height: Int,
+)
+
+@Immutable
 data class CompressedVideo(
     val uri: String,
     val displayName: String,
     val originalName: String,
+    val originalUri: String,
     val originalSizeBytes: Long?,
     val compressedSizeBytes: Long,
 )
@@ -104,6 +115,9 @@ data class CompressedVideo(
 data class AppUiState(
     val language: AppLanguage = AppLanguage.PERSIAN,
     val selectedVideos: List<SelectedVideo> = emptyList(),
+    val deviceVideos: List<DeviceVideo> = emptyList(),
+    val isLoadingDeviceVideos: Boolean = false,
+    val deviceVideosError: String? = null,
     val selectedVideoUri: String? = null,
     val selectedVideoName: String? = null,
     val selectedVideoSizeBytes: Long? = null,
