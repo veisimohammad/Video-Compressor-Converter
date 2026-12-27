@@ -62,6 +62,7 @@ class VideoCompressionManager(context: Context) {
                     uri = outputUri.toString(),
                     displayName = outputName,
                     originalName = video.displayName,
+                    originalUri = video.uri,
                     originalSizeBytes = video.sizeBytes,
                     compressedSizeBytes = outputSize,
                 )
