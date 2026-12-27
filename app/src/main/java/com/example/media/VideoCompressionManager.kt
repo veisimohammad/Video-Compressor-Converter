@@ -1,4 +1,5 @@
 package com.example.media
+
 import android.content.ContentValues
 import android.content.Context
 import android.media.MediaMetadataRetriever
@@ -28,13 +29,15 @@ class VideoCompressionManager(context: Context) {
     suspend fun compressBatch(
         videos: List<SelectedVideo>,
         settings: AppUiState,
-        onProgress: (completed: Int, total: Int, currentName: String) -> Unit,
+        onProgress: (completed: Int, total: Int, currentName: String, fileProgress: Float) -> Unit,
+        onOutput: (CompressedVideo) -> Unit,
     ): List<CompressedVideo> {
         require(videos.isNotEmpty()) { "No input videos were selected." }
         val exporter = Media3VideoExporter(appContext)
         val outputs = mutableListOf<CompressedVideo>()
+
         videos.forEachIndexed { index, video ->
-            onProgress(index, videos.size, video.displayName)
+            onProgress(index, videos.size, video.displayName, 0f)
             val inputUri = Uri.parse(video.uri)
             val outputName = buildOutputName(video.displayName)
             val tempFile = File(appContext.cacheDir, "encode_${System.nanoTime()}.mp4")
@@ -50,17 +53,21 @@ class VideoCompressionManager(context: Context) {
                         keepAudio = settings.keepAudio,
                         maxDimension = settings.resolutionCap.maxDimension,
                     ),
-                )
+                ) { fileProgress ->
+                    onProgress(index, videos.size, video.displayName, fileProgress)
+                }
                 val outputUri = saveOutput(tempFile, outputName)
                 val outputSize = withContext(Dispatchers.IO) { tempFile.length() }
-                outputs += CompressedVideo(
+                val output = CompressedVideo(
                     uri = outputUri.toString(),
                     displayName = outputName,
                     originalName = video.displayName,
                     originalSizeBytes = video.sizeBytes,
                     compressedSizeBytes = outputSize,
                 )
-                onProgress(index + 1, videos.size, video.displayName)
+                outputs += output
+                onOutput(output)
+                onProgress(index + 1, videos.size, video.displayName, 1f)
             } finally {
                 tempFile.delete()
             }
@@ -128,7 +135,7 @@ class VideoCompressionManager(context: Context) {
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .take(60)
             .ifBlank { "video" }
-        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
         return "${base}_compressed_$stamp.mp4"
     }
 }
