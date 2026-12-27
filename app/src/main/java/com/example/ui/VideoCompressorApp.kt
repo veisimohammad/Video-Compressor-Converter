@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.ui.model.AppUiState
 import com.example.ui.navigation.AppRoutes
 import com.example.ui.navigation.TopLevelDestination
+import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.ConfigureScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.HomeScreen
@@ -195,7 +196,11 @@ fun VideoCompressorApp(
                             onLanguageChange = viewModel::setLanguage,
                             onThemeChange = viewModel::setThemeMode,
                             onDefaultPresetChange = viewModel::setDefaultPreset,
+                            onOpenAbout = { navController.navigate(AppRoutes.ABOUT) },
                         )
+                    }
+                    composable(AppRoutes.ABOUT) {
+                        AboutScreen(onBack = { navController.popBackStack() })
                     }
                     composable(AppRoutes.CONFIGURE) {
                         ConfigureScreen(
