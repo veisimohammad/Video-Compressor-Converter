@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,6 +79,7 @@ fun HomeScreen(
     onOpenConfigure: () -> Unit,
     onPickVideo: () -> Unit,
     onOpenQueue: () -> Unit,
+    onOpenDeviceVideos: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val language = uiState.language
@@ -141,6 +143,19 @@ fun HomeScreen(
             ) {
                 item {
                     HomeHeroCard()
+                }
+
+                item {
+                    Button(
+                        onClick = onOpenDeviceVideos,
+                        modifier = Modifier.fillMaxWidth().testTag("home_device_videos_button"),
+                    ) {
+                        Icon(Icons.Outlined.VideoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(
+                            text = stringResource(R.string.home_device_videos),
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
                 }
 
                 item {
