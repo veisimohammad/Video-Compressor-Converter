@@ -2,6 +2,7 @@ package com.example.media
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
@@ -37,7 +38,7 @@ class Media3VideoExporter(context: Context) {
                 return@suspendCancellableCoroutine
             }
             try {
-                val effects = mutableListOf<androidx.media3.effect.Effect>()
+                val effects = mutableListOf<Effect>()
                 settings.maxDimension?.let { cap ->
                     val retriever = MediaMetadataRetriever()
                     try {
