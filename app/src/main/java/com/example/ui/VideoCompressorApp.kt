@@ -38,6 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ui.model.AppUiState
+import com.example.ui.model.SelectedVideo
 import com.example.ui.navigation.AppRoutes
 import com.example.ui.navigation.TopLevelDestination
 import com.example.ui.screens.AboutScreen
@@ -58,33 +59,28 @@ fun VideoCompressorApp(
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
-    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            try {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: SecurityException) {
-                // A provider may return a temporary grant only.
-            }
-            var displayName = uri.lastPathSegment ?: "video"
-            var sizeBytes: Long? = null
-            context.contentResolver.query(
-                uri,
-                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
-                null,
-                null,
-                null,
-            )?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                    if (nameIndex >= 0) displayName = cursor.getString(nameIndex) ?: displayName
-                    if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) sizeBytes = cursor.getLong(sizeIndex)
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            val selectedVideos = uris.map { uri ->
+                try {
+                    context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: SecurityException) {
+                    // A provider may return a temporary grant only.
                 }
+                var displayName = uri.lastPathSegment ?: "video"
+                var sizeBytes: Long? = null
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                        if (nameIndex >= 0) displayName = cursor.getString(nameIndex) ?: displayName
+                        if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) sizeBytes = cursor.getLong(sizeIndex)
+                    }
+                }
+                SelectedVideo(uri.toString(), displayName, sizeBytes)
             }
-            viewModel.setSelectedVideo(uri.toString(), displayName, sizeBytes)
-            if (navController.currentDestination?.route == AppRoutes.HOME) {
-                navController.navigate(AppRoutes.CONFIGURE)
-            }
+            viewModel.setSelectedVideos(selectedVideos)
+            if (navController.currentDestination?.route == AppRoutes.HOME) navController.navigate(AppRoutes.CONFIGURE)
         }
     }
     val onPickVideo: () -> Unit = { videoPicker.launch(arrayOf("video/*")) }

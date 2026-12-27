@@ -3,6 +3,7 @@ package com.example.ui.state
 import androidx.lifecycle.ViewModel
 import com.example.ui.model.AppLanguage
 import com.example.ui.model.AppUiState
+import com.example.ui.model.SelectedVideo
 import com.example.ui.model.CompressionPreset
 import com.example.ui.model.DeviceCodecSupport
 import com.example.ui.model.OutputMode
@@ -22,8 +23,15 @@ class MainViewModel : ViewModel() {
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
+    fun setSelectedVideos(videos: List<SelectedVideo>) {
+        val first = videos.firstOrNull()
+        _uiState.update { current ->
+            current.copy(selectedVideos = videos, selectedVideoUri = first?.uri, selectedVideoName = first?.displayName, selectedVideoSizeBytes = first?.sizeBytes)
+        }
+    }
+
     fun setSelectedVideo(uri: String?, displayName: String?, sizeBytes: Long?) {
-        _uiState.update { it.copy(selectedVideoUri = uri, selectedVideoName = displayName, selectedVideoSizeBytes = sizeBytes) }
+        setSelectedVideos(if (uri == null) emptyList() else listOf(SelectedVideo(uri, displayName ?: "video", sizeBytes)))
     }
 
     fun setLanguage(language: AppLanguage) {

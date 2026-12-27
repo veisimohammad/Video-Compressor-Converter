@@ -85,8 +85,16 @@ data class DeviceCodecSupport(
 }
 
 @Immutable
+data class SelectedVideo(
+    val uri: String,
+    val displayName: String,
+    val sizeBytes: Long?,
+)
+
+@Immutable
 data class AppUiState(
     val language: AppLanguage = AppLanguage.PERSIAN,
+    val selectedVideos: List<SelectedVideo> = emptyList(),
     val selectedVideoUri: String? = null,
     val selectedVideoName: String? = null,
     val selectedVideoSizeBytes: Long? = null,

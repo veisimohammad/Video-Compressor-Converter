@@ -2,6 +2,8 @@ package com.example.ui.theme
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.Resources
 import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -140,7 +142,10 @@ fun VideoCompressorTheme(
     val layoutDirection = if (language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val baseContext = LocalContext.current
     val localizedContext = remember(baseContext, language) {
-        baseContext.withLocale(language.locale)
+        val localized = baseContext.withLocale(language.locale)
+        object : ContextWrapper(baseContext) {
+            override fun getResources(): Resources = localized.resources
+        }
     }
 
     val view = LocalView.current

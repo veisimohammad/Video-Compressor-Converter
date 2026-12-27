@@ -22,6 +22,7 @@
     <string name="action_select_videos">Select Videos</string>
     <string name="action_change_video">Change</string>
     <string name="selected_video_fallback">Selected video</string>
+    <string name="selected_video_count">%1$d videos selected</string>
     <string name="selected_video_size_unknown">File size unavailable</string>
     <string name="action_preview_10s">10s Preview</string>
     <string name="action_compress_video">Compress Video</string>

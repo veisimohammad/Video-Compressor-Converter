@@ -151,6 +151,13 @@ fun ConfigureScreen(
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                     )
+                                    if (uiState.selectedVideos.size > 1) {
+                                        Text(
+                                            text = stringResource(R.string.selected_video_count, uiState.selectedVideos.size),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
                                     Text(
                                         text = uiState.selectedVideoSizeBytes?.let {
                                             android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, it)

@@ -22,6 +22,7 @@
     <string name="action_select_videos">انتخاب ویدیوها</string>
     <string name="action_change_video">تغییر</string>
     <string name="selected_video_fallback">ویدیوی انتخاب‌شده</string>
+    <string name="selected_video_count">%1$d ویدیو انتخاب شده است</string>
     <string name="selected_video_size_unknown">اندازه فایل مشخص نیست</string>
     <string name="action_preview_10s">پیش‌نمایش ۱۰ ثانیه‌ای</string>
     <string name="action_compress_video">فشرده‌سازی ویدیو</string>
