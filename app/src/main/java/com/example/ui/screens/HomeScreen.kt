@@ -76,6 +76,7 @@ fun HomeScreen(
     onCycleTheme: () -> Unit,
     onSelectPreset: (CompressionPreset) -> Unit,
     onOpenConfigure: () -> Unit,
+    onPickVideo: () -> Unit,
     onOpenQueue: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -200,7 +201,7 @@ fun HomeScreen(
         PrimaryBottomActionBar(
             buttonText = stringResource(R.string.action_select_videos),
             icon = Icons.Rounded.VideoLibrary,
-            onClick = onOpenConfigure,
+            onClick = onPickVideo,
             testTag = "home_select_videos_button",
             applyNavBarsPadding = false,
         )

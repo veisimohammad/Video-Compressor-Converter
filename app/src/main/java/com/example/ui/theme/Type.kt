@@ -10,10 +10,7 @@ import com.example.R
 
 // Vazirmatn bundled locally in res/font/vazirmatn.ttf
 val VazirmatnFontFamily = FontFamily(
-    Font(resId = R.font.vazirmatn, weight = FontWeight.Normal),
-    Font(resId = R.font.vazirmatn, weight = FontWeight.Medium),
-    Font(resId = R.font.vazirmatn, weight = FontWeight.SemiBold),
-    Font(resId = R.font.vazirmatn, weight = FontWeight.Bold),
+    Font(resId = R.font.vazirmatn),
 )
 
 // Every text role uses Vazirmatn with generous line height for Latin and Persian legibility

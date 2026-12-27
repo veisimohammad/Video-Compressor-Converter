@@ -82,6 +82,7 @@ fun ConfigureScreen(
     onFpsChange: (Int) -> Unit,
     onCodecChange: (VideoCodecOption) -> Unit,
     onKeepAudioChange: (Boolean) -> Unit,
+    onPickVideo: () -> Unit,
     onOpenPreview: () -> Unit,
     onOpenResult: () -> Unit,
     modifier: Modifier = Modifier,
@@ -116,11 +117,54 @@ fun ConfigureScreen(
                 }
 
                 item {
-                    EmptyStateCard(
-                        icon = Icons.Outlined.VideoLibrary,
-                        title = stringResource(R.string.configure_empty_videos_title),
-                        description = stringResource(R.string.configure_empty_videos_desc),
-                    )
+                    if (uiState.selectedVideoUri == null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            EmptyStateCard(
+                                icon = Icons.Outlined.VideoLibrary,
+                                title = stringResource(R.string.configure_empty_videos_title),
+                                description = stringResource(R.string.configure_empty_videos_desc),
+                            )
+                            OutlinedButton(
+                                onClick = onPickVideo,
+                                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("configure_pick_video_button"),
+                            ) {
+                                Icon(Icons.Outlined.VideoLibrary, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.action_select_videos))
+                            }
+                        }
+                    } else {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(Icons.Outlined.VideoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = uiState.selectedVideoName ?: stringResource(R.string.selected_video_fallback),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = uiState.selectedVideoSizeBytes?.let {
+                                            android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, it)
+                                        } ?: stringResource(R.string.selected_video_size_unknown),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                OutlinedButton(onClick = onPickVideo) {
+                                    Text(stringResource(R.string.action_change_video))
+                                }
+                            }
+                        }
+                    }
                 }
 
                 item {
@@ -205,7 +249,7 @@ fun ConfigureScreen(
         PrimaryBottomActionBar(
             buttonText = stringResource(R.string.action_compress_video),
             icon = Icons.Rounded.Compress,
-            onClick = onOpenResult,
+            onClick = { if (uiState.selectedVideoUri == null) onPickVideo() else onOpenResult() },
             testTag = "configure_compress_button",
             aboveContent = {
                 Row(
@@ -213,7 +257,7 @@ fun ConfigureScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedButton(
-                        onClick = onOpenPreview,
+                        onClick = { if (uiState.selectedVideoUri == null) onPickVideo() else onOpenPreview() },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -233,7 +277,7 @@ fun ConfigureScreen(
                         )
                     }
                     OutlinedButton(
-                        onClick = onOpenResult,
+                        onClick = { if (uiState.selectedVideoUri == null) onPickVideo() else onOpenResult() },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .weight(1f)

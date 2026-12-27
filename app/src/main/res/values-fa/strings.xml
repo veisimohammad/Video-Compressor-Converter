@@ -20,6 +20,9 @@
     <string name="action_share">اشتراک‌گذاری</string>
     <string name="action_open_studio">ورود به استودیو</string>
     <string name="action_select_videos">انتخاب ویدیوها</string>
+    <string name="action_change_video">تغییر</string>
+    <string name="selected_video_fallback">ویدیوی انتخاب‌شده</string>
+    <string name="selected_video_size_unknown">اندازه فایل مشخص نیست</string>
     <string name="action_preview_10s">پیش‌نمایش ۱۰ ثانیه‌ای</string>
     <string name="action_compress_video">فشرده‌سازی ویدیو</string>
     <string name="action_compare">مقایسه</string>
@@ -41,7 +44,7 @@
     <string name="home_rule_mediastore">ذخیره ایمن با MediaStore — فایل اصلی دست‌نخورده می‌ماند</string>
     <string name="home_rule_aspect">حفظ نسبت تصویر، چرخش و حداکثر رزولوشن</string>
     <string name="home_rule_no_upscale">ویدیوهای کوچک‌تر هرگز بزرگ‌نمایی نمی‌شوند</string>
-    <string name="home_picker_notice">انتخابگر ویدیو و پردازش Media3 در مرحله ۲ فعال می‌شود. فعلاً می‌توانید استودیو را بررسی کنید.</string>
+    <string name="home_picker_notice">برای شروع، ویدیوهای موردنظر را از حافظه گوشی انتخاب کنید.</string>
 
     <!-- Presets -->
     <string name="preset_high_quality">کیفیت بالا</string>
@@ -55,7 +58,7 @@
     <string name="configure_title">استودیو فشرده‌سازی</string>
     <string name="configure_selected_title">ویدیوهای انتخاب‌شده</string>
     <string name="configure_empty_videos_title">هنوز ویدیویی انتخاب نشده</string>
-    <string name="configure_empty_videos_desc">انتخابگر چندتایی با نمایش حجم، مدت و رزولوشن در مرحله ۲ متصل می‌شود.</string>
+    <string name="configure_empty_videos_desc">برای افزودن ویدیو، دکمه زیر را بزنید و فایل را از حافظه گوشی انتخاب کنید.</string>
     <string name="configure_mode_title">حالت خروجی</string>
     <string name="configure_mode_preset">پیش‌تنظیم</string>
     <string name="configure_mode_target">حجم هدف</string>
@@ -88,7 +91,7 @@
     <string name="configure_estimate_formula">%1$s • %2$s • %3$s</string>
     <string name="configure_larger_warning_title">احتمال افزایش حجم خروجی</string>
     <string name="configure_larger_warning_desc">بیت‌ریت یا حجم هدف بالا است. آن را کاهش دهید یا حالت متعادل/حجم کم را برگزینید.</string>
-    <string name="configure_start_notice">پردازش واقعی با Media3 Transformer در مرحله ۲ انجام می‌شود. نمایش نمای نتیجه.</string>
+    <string name="configure_start_notice">ابتدا یک فایل ویدیویی انتخاب کنید.</string>
 
     <!-- Preview Screen -->
     <string name="preview_title">پیش‌نمایش ۱۰ ثانیه‌ای</string>

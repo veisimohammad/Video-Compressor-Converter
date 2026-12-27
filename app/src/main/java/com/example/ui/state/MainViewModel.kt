@@ -22,6 +22,10 @@ class MainViewModel : ViewModel() {
     )
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
+    fun setSelectedVideo(uri: String?, displayName: String?, sizeBytes: Long?) {
+        _uiState.update { it.copy(selectedVideoUri = uri, selectedVideoName = displayName, selectedVideoSizeBytes = sizeBytes) }
+    }
+
     fun setLanguage(language: AppLanguage) {
         _uiState.update { it.copy(language = language) }
     }

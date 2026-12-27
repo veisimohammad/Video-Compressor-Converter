@@ -21,9 +21,14 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import android.content.Intent
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,6 +57,37 @@ fun VideoCompressorApp(
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: SecurityException) {
+                // A provider may return a temporary grant only.
+            }
+            var displayName = uri.lastPathSegment ?: "video"
+            var sizeBytes: Long? = null
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (nameIndex >= 0) displayName = cursor.getString(nameIndex) ?: displayName
+                    if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) sizeBytes = cursor.getLong(sizeIndex)
+                }
+            }
+            viewModel.setSelectedVideo(uri.toString(), displayName, sizeBytes)
+            if (navController.currentDestination?.route == AppRoutes.HOME) {
+                navController.navigate(AppRoutes.CONFIGURE)
+            }
+        }
+    }
+    val onPickVideo: () -> Unit = { videoPicker.launch(arrayOf("video/*")) }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: AppRoutes.HOME
     val isTopLevelRoute = TopLevelDestination.entries.any { it.route == currentRoute }
@@ -174,6 +210,7 @@ fun VideoCompressorApp(
                             onCycleTheme = viewModel::cycleThemeMode,
                             onSelectPreset = viewModel::selectPreset,
                             onOpenConfigure = { navController.navigate(AppRoutes.CONFIGURE) },
+                            onPickVideo = onPickVideo,
                             onOpenQueue = { navigateTopLevel(AppRoutes.QUEUE) },
                         )
                     }
@@ -214,6 +251,7 @@ fun VideoCompressorApp(
                             onFpsChange = viewModel::setFps,
                             onCodecChange = viewModel::setCodec,
                             onKeepAudioChange = viewModel::setKeepAudio,
+                            onPickVideo = onPickVideo,
                             onOpenPreview = { navController.navigate(AppRoutes.PREVIEW) },
                             onOpenResult = { navController.navigate(AppRoutes.RESULT) },
                         )

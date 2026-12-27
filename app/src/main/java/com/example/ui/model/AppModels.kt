@@ -86,7 +86,10 @@ data class DeviceCodecSupport(
 
 @Immutable
 data class AppUiState(
-    val language: AppLanguage = AppLanguage.ENGLISH,
+    val language: AppLanguage = AppLanguage.PERSIAN,
+    val selectedVideoUri: String? = null,
+    val selectedVideoName: String? = null,
+    val selectedVideoSizeBytes: Long? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val defaultPreset: CompressionPreset = CompressionPreset.BALANCED,
     val selectedPreset: CompressionPreset = CompressionPreset.BALANCED,

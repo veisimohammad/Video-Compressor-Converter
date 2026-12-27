@@ -20,6 +20,9 @@
     <string name="action_share">Share</string>
     <string name="action_open_studio">Open Studio</string>
     <string name="action_select_videos">Select Videos</string>
+    <string name="action_change_video">Change</string>
+    <string name="selected_video_fallback">Selected video</string>
+    <string name="selected_video_size_unknown">File size unavailable</string>
     <string name="action_preview_10s">10s Preview</string>
     <string name="action_compress_video">Compress Video</string>
     <string name="action_compare">Compare</string>
@@ -41,7 +44,7 @@
     <string name="home_rule_mediastore">Saved safely to MediaStore — originals untouched</string>
     <string name="home_rule_aspect">Aspect ratio, rotation, and max resolution preserved</string>
     <string name="home_rule_no_upscale">Never upscales smaller videos</string>
-    <string name="home_picker_notice">Video picking and Media3 encoding arrive in Stage 2. Explore the Compression Studio now.</string>
+    <string name="home_picker_notice">Select videos from your device storage to get started.</string>
 
     <!-- Presets -->
     <string name="preset_high_quality">High Quality</string>
@@ -55,7 +58,7 @@
     <string name="configure_title">Compression Studio</string>
     <string name="configure_selected_title">Selected Videos</string>
     <string name="configure_empty_videos_title">No videos selected yet</string>
-    <string name="configure_empty_videos_desc">Multi-select Photo Picker with size, duration, and resolution metadata will be connected in Stage 2.</string>
+    <string name="configure_empty_videos_desc">Tap the button below to choose a video from your device storage.</string>
     <string name="configure_mode_title">Output Mode</string>
     <string name="configure_mode_preset">Preset</string>
     <string name="configure_mode_target">Target Size</string>
@@ -88,7 +91,7 @@
     <string name="configure_estimate_formula">%1$s • %2$s • %3$s</string>
     <string name="configure_larger_warning_title">Output may exceed original</string>
     <string name="configure_larger_warning_desc">Current bitrate or target size is high. Lower the bitrate or switch to Balanced / Small Size.</string>
-    <string name="configure_start_notice">Encoding runs with Media3 Transformer in Stage 2. Viewing the Result layout.</string>
+    <string name="configure_start_notice">Choose a video file first.</string>
 
     <!-- Preview Screen -->
     <string name="preview_title">10-Second Preview</string>
