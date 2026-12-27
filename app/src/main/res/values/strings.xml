@@ -151,13 +151,26 @@
     <string name="settings_hevc_unavailable">Unavailable on this device</string>
     <string name="settings_h264_encoder">H.264 (AVC) Encoder</string>
     <string name="settings_h264_available">Supported on this device</string>
-    <string name="settings_section_about">Privacy &amp; Safety</string>
+    <string name="settings_section_privacy">Privacy &amp; Safety</string>
     <string name="settings_offline_title">Fully Offline</string>
     <string name="settings_offline_desc">No cloud uploads, accounts, tracking, ads, or API keys. All encoding happens locally via AndroidX Media3.</string>
     <string name="settings_storage_title">Non-Destructive Saving</string>
     <string name="settings_storage_desc">Exports go to a new MediaStore MP4 file. Originals are never overwritten or deleted.</string>
     <string name="settings_version_label">Version</string>
-    <string name="settings_version_value">1.0 (Stage 1)</string>
+    <string name="settings_version_value">1.0</string>
+    <string name="about_entry_section">About</string>
+    <string name="about_entry_desc">Developer, app information and version</string>
+    <string name="about_title">About the App</string>
+    <string name="about_tagline">A private, on-device video compression and conversion tool.</string>
+    <string name="about_creator_label">Created by</string>
+    <string name="about_creator_name">Mohammad Veisi</string>
+    <string name="about_creator_role">Application developer</string>
+    <string name="about_education_label">Education</string>
+    <string name="about_degree_master">Master’s Degree in Electronic Engineering</string>
+    <string name="about_degree_bachelor">Bachelor’s Degree in Software Engineering</string>
+    <string name="about_app_info_label">Application information</string>
+    <string name="about_description">Compress and convert video files on your device with AndroidX Media3. Choose output quality, resolution, bitrate and supported video codecs. Processing is designed to work locally, without cloud uploads or user accounts, and exported files are saved separately so the original video remains unchanged.</string>
+    <string name="about_version">Version %1$s</string>
 
     <!-- Units & Formatting -->
     <string name="unit_mb">%1$s MB</string>
