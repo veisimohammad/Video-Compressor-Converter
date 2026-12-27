@@ -74,7 +74,10 @@ fun VideoCompressorApp(
     val libraryPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants ->
-        if (grants.values.any { it }) viewModel.loadDeviceVideos(context)
+        if (grants.values.any { it }) {
+            viewModel.loadDeviceVideos(context)
+            navController.navigate("device_videos")
+        }
     }
     val deleteIntentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
@@ -94,9 +97,15 @@ fun VideoCompressorApp(
                 Manifest.permission.WRITE_EXTERNAL_STORAGE,
             )
         }
-        val hasAccess = permissions.any { permission ->
-            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+        val hasReadAccess = if (Build.VERSION.SDK_INT >= 34) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED
+        } else {
+            ContextCompat.checkSelfPermission(context, permissions.first()) == PackageManager.PERMISSION_GRANTED
         }
+        val hasWriteAccess = Build.VERSION.SDK_INT >= 29 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        val hasAccess = hasReadAccess && hasWriteAccess
         if (hasAccess) {
             viewModel.loadDeviceVideos(context)
             navController.navigate("device_videos")
@@ -360,6 +369,7 @@ fun VideoCompressorApp(
                             uiState = uiState,
                             onBack = { navController.popBackStack() },
                             onDividerChange = viewModel::setCompareDividerFraction,
+                            onCancelCompression = viewModel::cancelCompression,
                             onOpenOutput = { rawUri ->
                                 val intent = Intent(Intent.ACTION_VIEW).apply {
                                     setDataAndType(Uri.parse(rawUri), "video/mp4")
