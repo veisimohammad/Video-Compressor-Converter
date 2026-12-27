@@ -68,7 +68,7 @@ class VideoCompressionManager(context: Context) {
                 )
                 outputs += output
                 onOutput(output)
-                onProgress(index + 1, videos.size, video.displayName, 1f)
+                onProgress(index + 1, videos.size, "", 0f)
             } finally {
                 tempFile.delete()
             }
