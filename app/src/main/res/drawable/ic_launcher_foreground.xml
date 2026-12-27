@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle inner halo ring framing the play triangle inside 66dp safe zone -->
+    <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M54,32 C66.15,32 76,41.85 76,54 C76,66.15 66.15,76 54,76 C41.85,76 32,66.15 32,54 C32,41.85 41.85,32 54,32 Z" />
+
+    <!-- Bold rounded Play triangle (optically centered slightly right) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48.5,42.8 L65.4,52.2 C66.9,53.0 66.9,55.0 65.4,55.8 L48.5,65.2 C47.0,66.0 45.2,64.9 45.2,63.2 L45.2,44.8 C45.2,43.1 47.0,42.0 48.5,42.8 Z" />
+
+    <!-- Top-left inward arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28.5,28.5 L38.5,38.5"
+        android:strokeWidth="4.2"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31.5,39.5 L39.5,39.5 L39.5,31.5"
+        android:strokeWidth="4.0"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Top-right inward arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M79.5,28.5 L69.5,38.5"
+        android:strokeWidth="4.2"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M76.5,39.5 L68.5,39.5 L68.5,31.5"
+        android:strokeWidth="4.0"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Bottom-left inward arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28.5,79.5 L38.5,69.5"
+        android:strokeWidth="4.2"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31.5,68.5 L39.5,68.5 L39.5,76.5"
+        android:strokeWidth="4.0"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Bottom-right inward arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M79.5,79.5 L69.5,69.5"
+        android:strokeWidth="4.2"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M76.5,68.5 L68.5,68.5 L68.5,76.5"
+        android:strokeWidth="4.0"
+        android:strokeColor="#E6FFFA"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+</vector>

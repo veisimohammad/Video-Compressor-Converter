@@ -1,0 +1,172 @@
+<resources>
+    <string name="app_name">Video Compressor</string>
+    <string name="app_tagline">Fast, private MP4 compression on your device</string>
+    <string name="badge_offline">100% Offline • Media3</string>
+    <string name="badge_stage_label">Stage 1 UI</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_queue">Queue</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_done">Done</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_share">Share</string>
+    <string name="action_open_studio">Open Studio</string>
+    <string name="action_select_videos">Select Videos</string>
+    <string name="action_preview_10s">10s Preview</string>
+    <string name="action_compress_video">Compress Video</string>
+    <string name="action_compare">Compare</string>
+    <string name="action_view_result">Result Layout</string>
+    <string name="action_view_queue">View Queue</string>
+    <string name="action_clear_all">Clear All</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Video Compressor</string>
+    <string name="home_hero_title">Shrink videos without losing clarity</string>
+    <string name="home_hero_subtitle">Convert to MP4 with H.264 or H.265. Originals are never overwritten or deleted.</string>
+    <string name="home_stat_queue">In Queue</string>
+    <string name="home_stat_completed">Compressed</string>
+    <string name="home_stat_saved">Total Saved</string>
+    <string name="home_presets_title">Quick Presets</string>
+    <string name="home_studio_title">Compression Studio</string>
+    <string name="home_studio_subtitle">Tune resolution, bitrate, FPS, codec, audio, and trim before compressing.</string>
+    <string name="home_rules_title">Built-in Safety</string>
+    <string name="home_rule_mediastore">Saved safely to MediaStore — originals untouched</string>
+    <string name="home_rule_aspect">Aspect ratio, rotation, and max resolution preserved</string>
+    <string name="home_rule_no_upscale">Never upscales smaller videos</string>
+    <string name="home_picker_notice">Video picking and Media3 encoding arrive in Stage 2. Explore the Compression Studio now.</string>
+
+    <!-- Presets -->
+    <string name="preset_high_quality">High Quality</string>
+    <string name="preset_high_quality_desc">Sharp detail, light compression</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_balanced_desc">Best mix of size and clarity</string>
+    <string name="preset_small_size">Small Size</string>
+    <string name="preset_small_size_desc">Maximum savings for sharing</string>
+
+    <!-- Configure Screen -->
+    <string name="configure_title">Compression Studio</string>
+    <string name="configure_selected_title">Selected Videos</string>
+    <string name="configure_empty_videos_title">No videos selected yet</string>
+    <string name="configure_empty_videos_desc">Multi-select Photo Picker with size, duration, and resolution metadata will be connected in Stage 2.</string>
+    <string name="configure_mode_title">Output Mode</string>
+    <string name="configure_mode_preset">Preset</string>
+    <string name="configure_mode_target">Target Size</string>
+    <string name="configure_mode_custom">Custom</string>
+    <string name="configure_target_size_label">Target file size</string>
+    <string name="configure_target_size_unit">MB</string>
+    <string name="configure_target_hint">Never upscales above original resolution or bitrate.</string>
+    <string name="configure_resolution_label">Max Resolution</string>
+    <string name="configure_res_original">Original</string>
+    <string name="configure_res_1080p">1080p</string>
+    <string name="configure_res_720p">720p</string>
+    <string name="configure_res_480p">480p</string>
+    <string name="configure_bitrate_label">Video Bitrate</string>
+    <string name="configure_bitrate_unit">Mbps</string>
+    <string name="configure_fps_label">Frame Rate (FPS)</string>
+    <string name="configure_codec_label">Video Codec</string>
+    <string name="configure_codec_h264">H.264 (AVC)</string>
+    <string name="configure_codec_h264_sub">Wide compatibility</string>
+    <string name="configure_codec_h265">H.265 (HEVC)</string>
+    <string name="configure_codec_h265_supported">Smaller files at same quality</string>
+    <string name="configure_codec_h265_unsupported">Not supported by this device encoder</string>
+    <string name="configure_audio_label">Audio Track</string>
+    <string name="configure_audio_keep">Keep audio</string>
+    <string name="configure_audio_remove">Remove audio</string>
+    <string name="configure_trim_label">Trim Clip</string>
+    <string name="configure_trim_summary">%1$s – %2$s (%3$s)</string>
+    <string name="configure_trim_hint">Clip duration bounds appear here once a video is loaded.</string>
+    <string name="configure_estimate_title">Estimated Output</string>
+    <string name="configure_estimate_waiting">Select a video in Stage 2 to calculate exact output size.</string>
+    <string name="configure_estimate_formula">%1$s • %2$s • %3$s</string>
+    <string name="configure_larger_warning_title">Output may exceed original</string>
+    <string name="configure_larger_warning_desc">Current bitrate or target size is high. Lower the bitrate or switch to Balanced / Small Size.</string>
+    <string name="configure_start_notice">Encoding runs with Media3 Transformer in Stage 2. Viewing the Result layout.</string>
+
+    <!-- Preview Screen -->
+    <string name="preview_title">10-Second Preview</string>
+    <string name="preview_empty_title">Preview player ready</string>
+    <string name="preview_empty_desc">Once a video is selected, a live 10-second compressed clip plays here before full encoding.</string>
+    <string name="preview_window_label">Preview Window</string>
+    <string name="preview_window_range">00:00 – 00:10</string>
+    <string name="preview_settings_summary">Applied Settings</string>
+    <string name="preview_audio_on">Audio On</string>
+    <string name="preview_audio_off">Muted</string>
+
+    <!-- Queue Screen -->
+    <string name="queue_title">Batch Queue</string>
+    <string name="queue_filter_all">All</string>
+    <string name="queue_filter_active">Active</string>
+    <string name="queue_filter_done">Completed</string>
+    <string name="queue_filter_failed">Failed</string>
+    <string name="queue_empty_title">Your queue is empty</string>
+    <string name="queue_empty_desc">Add one or more videos from Home to track background compression progress, cancel, or retry.</string>
+    <string name="queue_service_note">Batch jobs run reliably in a Foreground Service with notification progress (Stage 3).</string>
+    <string name="queue_storage_note">Clear errors appear automatically for low storage or unsupported formats.</string>
+
+    <!-- Result Screen -->
+    <string name="result_title">Compression Result</string>
+    <string name="result_status_ready">Ready for comparison</string>
+    <string name="result_before_label">Before</string>
+    <string name="result_after_label">After</string>
+    <string name="result_saved_label">Space Saved</string>
+    <string name="result_compare_title">Side-by-Side Comparison</string>
+    <string name="result_compare_original">Original</string>
+    <string name="result_compare_compressed">Compressed</string>
+    <string name="result_compare_hint">Drag the divider to compare frame sharpness once a video is compressed.</string>
+    <string name="result_empty_file_note">No compressed file yet. Play and Share activate when encoding completes in Stage 2.</string>
+    <string name="result_larger_warning">Warning: Compressed file is larger than the original. Keep the original or lower the bitrate.</string>
+    <string name="result_saved_mediastore">Saved as a new MP4 via MediaStore. Original file is untouched.</string>
+
+    <!-- History Screen -->
+    <string name="history_title">History</string>
+    <string name="history_summary_title">Lifetime Savings</string>
+    <string name="history_summary_videos">Videos processed</string>
+    <string name="history_summary_saved">Storage freed</string>
+    <string name="history_empty_title">No compressions yet</string>
+    <string name="history_empty_desc">Completed MP4 conversions will appear here with before/after sizes, codec details, and quick share actions.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Language &amp; Appearance</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_fa">فارسی (Persian)</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_section_defaults">Compression Defaults</string>
+    <string name="settings_default_preset">Default Preset</string>
+    <string name="settings_section_device">Device Capabilities</string>
+    <string name="settings_hevc_encoder">H.265 (HEVC) Encoder</string>
+    <string name="settings_hevc_available">Supported on this device</string>
+    <string name="settings_hevc_unavailable">Unavailable on this device</string>
+    <string name="settings_h264_encoder">H.264 (AVC) Encoder</string>
+    <string name="settings_h264_available">Supported on this device</string>
+    <string name="settings_section_about">Privacy &amp; Safety</string>
+    <string name="settings_offline_title">Fully Offline</string>
+    <string name="settings_offline_desc">No cloud uploads, accounts, tracking, ads, or API keys. All encoding happens locally via AndroidX Media3.</string>
+    <string name="settings_storage_title">Non-Destructive Saving</string>
+    <string name="settings_storage_desc">Exports go to a new MediaStore MP4 file. Originals are never overwritten or deleted.</string>
+    <string name="settings_version_label">Version</string>
+    <string name="settings_version_value">1.0 (Stage 1)</string>
+
+    <!-- Units & Formatting -->
+    <string name="unit_mb">%1$s MB</string>
+    <string name="unit_gb">%1$s GB</string>
+    <string name="unit_mbps">%1$s Mbps</string>
+    <string name="unit_fps">%1$s FPS</string>
+    <string name="unit_percent">%1$s%%</string>
+    <string name="unit_seconds">%1$ss</string>
+    <string name="placeholder_dash">—</string>
+    <string name="toggle_language_cd">Switch language</string>
+    <string name="toggle_theme_cd">Switch theme</string>
+</resources>

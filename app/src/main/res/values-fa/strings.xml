@@ -1,0 +1,172 @@
+<resources>
+    <string name="app_name">فشرده‌ساز ویدیو</string>
+    <string name="app_tagline">فشرده‌سازی سریع و خصوصی MP4 روی دستگاه شما</string>
+    <string name="badge_offline">کاملاً آفلاین • Media3</string>
+    <string name="badge_stage_label">مرحله ۱</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">خانه</string>
+    <string name="nav_queue">صف</string>
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- Common -->
+    <string name="action_back">بازگشت</string>
+    <string name="action_done">تأیید</string>
+    <string name="action_cancel">لغو</string>
+    <string name="action_retry">تلاش مجدد</string>
+    <string name="action_play">پخش</string>
+    <string name="action_pause">توقف</string>
+    <string name="action_share">اشتراک‌گذاری</string>
+    <string name="action_open_studio">ورود به استودیو</string>
+    <string name="action_select_videos">انتخاب ویدیوها</string>
+    <string name="action_preview_10s">پیش‌نمایش ۱۰ ثانیه‌ای</string>
+    <string name="action_compress_video">فشرده‌سازی ویدیو</string>
+    <string name="action_compare">مقایسه</string>
+    <string name="action_view_result">نمای نتیجه</string>
+    <string name="action_view_queue">مشاهده صف</string>
+    <string name="action_clear_all">پاک کردن همه</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">فشرده‌ساز ویدیو</string>
+    <string name="home_hero_title">کاهش حجم ویدیو بدون افت وضوح</string>
+    <string name="home_hero_subtitle">تبدیل به MP4 با کدک‌های H.264 یا H.265. فایل‌های اصلی هرگز بازنویسی یا حذف نمی‌شوند.</string>
+    <string name="home_stat_queue">در صف</string>
+    <string name="home_stat_completed">انجام‌شده</string>
+    <string name="home_stat_saved">صرفه‌جویی کل</string>
+    <string name="home_presets_title">پیش‌تنظیم‌های سریع</string>
+    <string name="home_studio_title">استودیو فشرده‌سازی</string>
+    <string name="home_studio_subtitle">تنظیم رزولوشن، بیت‌ریت، نرخ فریم، کدک، صدا و برش پیش از شروع.</string>
+    <string name="home_rules_title">حفاظت داخلی</string>
+    <string name="home_rule_mediastore">ذخیره ایمن با MediaStore — فایل اصلی دست‌نخورده می‌ماند</string>
+    <string name="home_rule_aspect">حفظ نسبت تصویر، چرخش و حداکثر رزولوشن</string>
+    <string name="home_rule_no_upscale">ویدیوهای کوچک‌تر هرگز بزرگ‌نمایی نمی‌شوند</string>
+    <string name="home_picker_notice">انتخابگر ویدیو و پردازش Media3 در مرحله ۲ فعال می‌شود. فعلاً می‌توانید استودیو را بررسی کنید.</string>
+
+    <!-- Presets -->
+    <string name="preset_high_quality">کیفیت بالا</string>
+    <string name="preset_high_quality_desc">جزئیات شفاف با فشرده‌سازی ملایم</string>
+    <string name="preset_balanced">متعادل</string>
+    <string name="preset_balanced_desc">بهترین تعادل بین حجم و کیفیت</string>
+    <string name="preset_small_size">حجم کم</string>
+    <string name="preset_small_size_desc">بیشترین کاهش حجم برای ارسال سریع</string>
+
+    <!-- Configure Screen -->
+    <string name="configure_title">استودیو فشرده‌سازی</string>
+    <string name="configure_selected_title">ویدیوهای انتخاب‌شده</string>
+    <string name="configure_empty_videos_title">هنوز ویدیویی انتخاب نشده</string>
+    <string name="configure_empty_videos_desc">انتخابگر چندتایی با نمایش حجم، مدت و رزولوشن در مرحله ۲ متصل می‌شود.</string>
+    <string name="configure_mode_title">حالت خروجی</string>
+    <string name="configure_mode_preset">پیش‌تنظیم</string>
+    <string name="configure_mode_target">حجم هدف</string>
+    <string name="configure_mode_custom">سفارشی</string>
+    <string name="configure_target_size_label">حجم هدف فایل</string>
+    <string name="configure_target_size_unit">مگابایت</string>
+    <string name="configure_target_hint">رزولوشن و بیت‌ریت هرگز بالاتر از فایل اصلی نمی‌شود.</string>
+    <string name="configure_resolution_label">حداکثر رزولوشن</string>
+    <string name="configure_res_original">اصلی</string>
+    <string name="configure_res_1080p">۱۰۸۰p</string>
+    <string name="configure_res_720p">۷۲۰p</string>
+    <string name="configure_res_480p">۴۸۰p</string>
+    <string name="configure_bitrate_label">بیت‌ریت ویدیو</string>
+    <string name="configure_bitrate_unit">مگابیت بر ثانیه</string>
+    <string name="configure_fps_label">نرخ فریم (FPS)</string>
+    <string name="configure_codec_label">کدک ویدیو</string>
+    <string name="configure_codec_h264">H.264 (AVC)</string>
+    <string name="configure_codec_h264_sub">سازگاری گسترده</string>
+    <string name="configure_codec_h265">H.265 (HEVC)</string>
+    <string name="configure_codec_h265_supported">حجم کمتر با همان کیفیت</string>
+    <string name="configure_codec_h265_unsupported">توسط انکودر این دستگاه پشتیبانی نمی‌شود</string>
+    <string name="configure_audio_label">صدای ویدیو</string>
+    <string name="configure_audio_keep">حفظ صدا</string>
+    <string name="configure_audio_remove">حذف صدا</string>
+    <string name="configure_trim_label">برش ویدیو</string>
+    <string name="configure_trim_summary">%1$s تا %2$s (%3$s)</string>
+    <string name="configure_trim_hint">محدوده برش پس از بارگذاری ویدیو نمایش داده می‌شود.</string>
+    <string name="configure_estimate_title">حجم تخمینی خروجی</string>
+    <string name="configure_estimate_waiting">برای محاسبه دقیق حجم، در مرحله ۲ یک ویدیو انتخاب کنید.</string>
+    <string name="configure_estimate_formula">%1$s • %2$s • %3$s</string>
+    <string name="configure_larger_warning_title">احتمال افزایش حجم خروجی</string>
+    <string name="configure_larger_warning_desc">بیت‌ریت یا حجم هدف بالا است. آن را کاهش دهید یا حالت متعادل/حجم کم را برگزینید.</string>
+    <string name="configure_start_notice">پردازش واقعی با Media3 Transformer در مرحله ۲ انجام می‌شود. نمایش نمای نتیجه.</string>
+
+    <!-- Preview Screen -->
+    <string name="preview_title">پیش‌نمایش ۱۰ ثانیه‌ای</string>
+    <string name="preview_empty_title">پخش‌کننده پیش‌نمایش آماده است</string>
+    <string name="preview_empty_desc">پس از انتخاب ویدیو، نمونه ۱۰ ثانیه‌ای فشرده‌شده پیش از پردازش کامل در اینجا پخش می‌شود.</string>
+    <string name="preview_window_label">بازه پیش‌نمایش</string>
+    <string name="preview_window_range">۰۰:۰۰ – ۰۰:۱۰</string>
+    <string name="preview_settings_summary">تنظیمات اعمال‌شده</string>
+    <string name="preview_audio_on">صدا فعال</string>
+    <string name="preview_audio_off">بی‌صدا</string>
+
+    <!-- Queue Screen -->
+    <string name="queue_title">صف دسته‌ای</string>
+    <string name="queue_filter_all">همه</string>
+    <string name="queue_filter_active">در حال انجام</string>
+    <string name="queue_filter_done">انجام‌شده</string>
+    <string name="queue_filter_failed">ناموفق</string>
+    <string name="queue_empty_title">صف شما خالی است</string>
+    <string name="queue_empty_desc">ویدیوها را از صفحه خانه اضافه کنید تا پیشرفت پردازش پس‌زمینه، لغو و تلاش مجدد را ببینید.</string>
+    <string name="queue_service_note">پردازش دسته‌ای در سرویس پس‌زمینه با اعلان پیشرفت اجرا می‌شود (مرحله ۳).</string>
+    <string name="queue_storage_note">خطای کمبود فضا یا فرمت پشتیبانی‌نشده به‌صورت شفاف نمایش داده می‌شود.</string>
+
+    <!-- Result Screen -->
+    <string name="result_title">نتیجه فشرده‌سازی</string>
+    <string name="result_status_ready">آماده مقایسه</string>
+    <string name="result_before_label">قبل</string>
+    <string name="result_after_label">بعد</string>
+    <string name="result_saved_label">صرفه‌جویی فضا</string>
+    <string name="result_compare_title">مقایسه کنار هم</string>
+    <string name="result_compare_original">اصلی</string>
+    <string name="result_compare_compressed">فشرده‌شده</string>
+    <string name="result_compare_hint">پس از فشرده‌سازی، خط جداکننده را برای مقایسه وضوح فریم جابه‌جا کنید.</string>
+    <string name="result_empty_file_note">هنوز فایل فشرده‌ای وجود ندارد. پخش و اشتراک‌گذاری در مرحله ۲ فعال می‌شوند.</string>
+    <string name="result_larger_warning">هشدار: حجم فایل خروجی از فایل اصلی بیشتر است. فایل اصلی را نگه دارید یا بیت‌ریت را کم کنید.</string>
+    <string name="result_saved_mediastore">به عنوان فایل جدید MP4 در MediaStore ذخیره شد. فایل اصلی دست‌نخورده است.</string>
+
+    <!-- History Screen -->
+    <string name="history_title">تاریخچه</string>
+    <string name="history_summary_title">مجموع صرفه‌جویی</string>
+    <string name="history_summary_videos">ویدیوهای پردازش‌شده</string>
+    <string name="history_summary_saved">فضای آزادشده</string>
+    <string name="history_empty_title">هنوز موردی ثبت نشده</string>
+    <string name="history_empty_desc">تبدیل‌های تکمیل‌شده با حجم قبل و بعد، جزئیات کدک و اشتراک‌گذاری سریع در اینجا نمایش داده می‌شوند.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_section_appearance">زبان و ظاهر</string>
+    <string name="settings_language_title">زبان برنامه</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_theme_title">پوسته</string>
+    <string name="settings_theme_system">سیستم</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_theme_dark">تاریک</string>
+    <string name="settings_section_defaults">پیش‌فرض‌های فشرده‌سازی</string>
+    <string name="settings_default_preset">پیش‌تنظیم پیش‌فرض</string>
+    <string name="settings_section_device">قابلیت‌های دستگاه</string>
+    <string name="settings_hevc_encoder">انکودر H.265 (HEVC)</string>
+    <string name="settings_hevc_available">در این دستگاه پشتیبانی می‌شود</string>
+    <string name="settings_hevc_unavailable">در این دستگاه پشتیبانی نمی‌شود</string>
+    <string name="settings_h264_encoder">انکودر H.264 (AVC)</string>
+    <string name="settings_h264_available">در این دستگاه پشتیبانی می‌شود</string>
+    <string name="settings_section_about">حریم خصوصی و ایمنی</string>
+    <string name="settings_offline_title">کاملاً آفلاین</string>
+    <string name="settings_offline_desc">بدون آپلود ابری، حساب کاربری، ردیابی، تبلیغات یا کلید API. تمام پردازش‌ها با AndroidX Media3 روی دستگاه انجام می‌شود.</string>
+    <string name="settings_storage_title">ذخیره‌سازی غیرمخرب</string>
+    <string name="settings_storage_desc">خروجی‌ها در فایل MP4 جدید در MediaStore ذخیره می‌شوند. فایل اصلی هرگز بازنویسی یا حذف نمی‌شود.</string>
+    <string name="settings_version_label">نسخه</string>
+    <string name="settings_version_value">۱.۰ (مرحله ۱)</string>
+
+    <!-- Units & Formatting -->
+    <string name="unit_mb">%1$s مگابایت</string>
+    <string name="unit_gb">%1$s گیگابایت</string>
+    <string name="unit_mbps">%1$s مگابیت</string>
+    <string name="unit_fps">%1$s فریم</string>
+    <string name="unit_percent">%1$s٪</string>
+    <string name="unit_seconds">%1$s ثانیه</string>
+    <string name="placeholder_dash">—</string>
+    <string name="toggle_language_cd">تغییر زبان</string>
+    <string name="toggle_theme_cd">تغییر پوسته</string>
+</resources>
