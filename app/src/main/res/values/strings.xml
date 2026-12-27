@@ -46,6 +46,11 @@
     <string name="home_rule_aspect">Aspect ratio, rotation, and max resolution preserved</string>
     <string name="home_rule_no_upscale">Never upscales smaller videos</string>
     <string name="home_picker_notice">Select videos from your device storage to get started.</string>
+    <string name="home_device_videos">Browse videos on this device</string>
+    <string name="device_videos_title">Device videos</string>
+    <string name="device_videos_empty">No videos were found on this device.</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_delete_video">Delete video</string>
 
     <!-- Presets -->
     <string name="preset_high_quality">High Quality</string>
@@ -121,6 +126,7 @@
     <string name="result_status_processing">Compressing %1$d of %2$d</string>
     <string name="result_status_complete">Compression completed successfully</string>
     <string name="result_status_failed">Compression failed</string>
+    <string name="result_status_cancelled">Compression cancelled</string>
     <string name="result_current_file">Current file: %1$s</string>
     <string name="result_output_saved">Saved output: %1$s</string>
     <string name="result_before_size">Original size</string>
