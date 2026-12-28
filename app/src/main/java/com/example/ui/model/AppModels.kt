@@ -112,6 +112,17 @@ data class CompressedVideo(
 )
 
 @Immutable
+data class HistoryEntry(
+    val uri: String,
+    val displayName: String,
+    val originalName: String,
+    val originalUri: String,
+    val originalSizeBytes: Long?,
+    val compressedSizeBytes: Long,
+    val createdAtMillis: Long,
+)
+
+@Immutable
 data class AppUiState(
     val language: AppLanguage = AppLanguage.PERSIAN,
     val selectedVideos: List<SelectedVideo> = emptyList(),
@@ -145,6 +156,7 @@ data class AppUiState(
     val compressionCurrentName: String = "",
     val compressionError: String? = null,
     val compressedVideos: List<CompressedVideo> = emptyList(),
+    val historyEntries: List<HistoryEntry> = emptyList(),
 ) {
     // True when user selects aggressive bitrate/target settings likely to warn before encoding
     val shouldWarnHighBitrate: Boolean
