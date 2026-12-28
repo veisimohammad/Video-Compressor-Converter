@@ -150,6 +150,13 @@
     <string name="history_summary_saved">Storage freed</string>
     <string name="history_empty_title">No compressions yet</string>
     <string name="history_empty_desc">Completed MP4 conversions will appear here with before/after sizes, codec details, and quick share actions.</string>
+    <string name="history_date_unknown">Date unavailable</string>
+    <string name="history_output_name">Output: %1$s</string>
+    <string name="history_original_size">Original</string>
+    <string name="history_compressed_size">Compressed</string>
+    <string name="history_saved_size">Saved</string>
+    <string name="history_delete_entry">Remove from history</string>
+    <string name="history_open_failed">Unable to open this video. The file may have been removed.</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
