@@ -26,6 +26,7 @@ jobs:
       - name: Apply changes
         run: |
           set -euo pipefail
+          sed -i '/^import com\\.example\\.R$/d' app/src/main/java/com/example/ui/VideoCompressorApp.kt
           base64 -d <<'PATCH' | gunzip > /tmp/update.patch
           H4sIAAAAAAACA+xce3PbOJL/35+Co7qaJWMaelh+3jgzsq1sdPFrJcWpuds7FUSCNjcUqSEpO5qUv8F9wPs41w2A74coJ1u7U3cq
           l0yRQAPobnT/ugHCtC1L2dt7sEOFtuly2Q58o72gttseuKbv2eY1dW2LBSH5snCU+cYiO7Zrsi9K5+TI6p90CDk8sU4opUq30zns
@@ -128,6 +129,34 @@ jobs:
           git apply --index /tmp/update.patch
           sed -i -E 's/(minSdk[[:space:]]*=[[:space:]]*)[0-9]+/\124/' app/build.gradle.kts
           grep -nE 'minSdk[[:space:]]*=' app/build.gradle.kts
+          grep -q '^import com.example.R
+      - name: Add font weights
+        run: |
+          for w in Medium SemiBold Bold; do
+            name=$(echo "$w" | tr 'A-Z' 'a-z')
+            curl -sfL -o "app/src/main/res/font/vazirmatn_$name.ttf" "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-$w.ttf"
+          done
+      - name: Build APK
+        run: |
+          set -o pipefail
+          bash ./gradlew --no-daemon assembleDebug 2>&1 | tee /tmp/build.log || {
+            grep -E '^e:|What went wrong' -A2 /tmp/build.log | head -20 | while read -r line; do echo "::error::$line"; done
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Video-Compressor-fixed-all
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src app/build.gradle.kts
+          git commit -m "Fix compression bugs, clean up UI, add background service and saved settings"
+          git push
+ app/src/main/java/com/example/ui/VideoCompressorApp.kt || sed -i '/^package com.example.ui$/a\\
+import com.example.R' app/src/main/java/com/example/ui/VideoCompressorApp.kt
       - name: Add font weights
         run: |
           for w in Medium SemiBold Bold; do
