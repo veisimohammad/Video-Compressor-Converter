@@ -1,0 +1,88 @@
+name: Fix all issues and build APK
+
+on:
+  push:
+    branches:
+      - apk-build-prep
+    paths:
+      - .github/workflows/fix-all.yml
+      - app/**
+      - gradle/**
+      - build.gradle.kts
+      - settings.gradle.kts
+      - gradle.properties
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fix-all-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate and build Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout apk-build-prep
+        uses: actions/checkout@v5
+        with:
+          ref: apk-build-prep
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify project configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Branch: ${GITHUB_REF_NAME}"
+          grep -nE 'compileSdk|minSdk|targetSdk' app/build.gradle.kts
+          MIN_SDK=$(sed -nE 's/.*minSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n1)
+          if [[ "$MIN_SDK" != "24" ]]; then
+            echo "::error::Expected minSdk 24, found ${MIN_SDK:-unknown}. This workflow must not change minSdk."
+            exit 1
+          fi
+
+      - name: Build Debug APK
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug 2>&1 | tee build-debug.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Video-Compressor-build-log
+          path: build-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload Debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Video-Compressor-fixed-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
