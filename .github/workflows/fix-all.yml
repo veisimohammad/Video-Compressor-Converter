@@ -1,88 +1,155 @@
-name: Fix all issues and build APK
+name: Fix all issues
 
 on:
   push:
-    branches:
-      - apk-build-prep
-    paths:
-      - .github/workflows/fix-all.yml
-      - app/**
-      - gradle/**
-      - build.gradle.kts
-      - settings.gradle.kts
-      - gradle.properties
-  workflow_dispatch:
+    branches: [apk-build-prep]
+    paths: [.github/workflows/fix-all.yml]
 
 permissions:
-  contents: read
-
-concurrency:
-  group: fix-all-${{ github.ref }}
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  build:
-    name: Validate and build Debug APK
+  fix:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-
     steps:
-      - name: Checkout apk-build-prep
-        uses: actions/checkout@v5
-        with:
-          ref: apk-build-prep
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
-          cache: gradle
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 36
-        run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Verify project configuration
-        shell: bash
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: sdkmanager "platforms;android-36"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Apply changes
         run: |
           set -euo pipefail
-          echo "Branch: ${GITHUB_REF_NAME}"
-          grep -nE 'compileSdk|minSdk|targetSdk' app/build.gradle.kts
-          MIN_SDK=$(sed -nE 's/.*minSdk[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n1)
-          if [[ "$MIN_SDK" != "24" ]]; then
-            echo "::error::Expected minSdk 24, found ${MIN_SDK:-unknown}. This workflow must not change minSdk."
-            exit 1
-          fi
-
-      - name: Build Debug APK
-        shell: bash
+          base64 -d <<'PATCH' | gunzip > /tmp/update.patch
+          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
+          PATCH
+          git apply --index /tmp/update.patch
+          sed -i -E 's/(minSdk[[:space:]]*=[[:space:]]*)[0-9]+/\124/' app/build.gradle.kts
+          grep -nE 'minSdk[[:space:]]*=' app/build.gradle.kts
+      - name: Add font weights
+        run: |
+          for w in Medium SemiBold Bold; do
+            name=$(echo "$w" | tr 'A-Z' 'a-z')
+            curl -sfL -o "app/src/main/res/font/vazirmatn_$name.ttf" "https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-$w.ttf"
+          done
+      - name: Build APK
         run: |
           set -o pipefail
-          chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug 2>&1 | tee build-debug.log
-
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v4
+          bash ./gradlew --no-daemon assembleDebug 2>&1 | tee /tmp/build.log || {
+            grep -E '^e:|What went wrong' -A2 /tmp/build.log | head -20 | while read -r line; do echo "::error::$line"; done
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
         with:
-          name: Video-Compressor-build-log
-          path: build-debug.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Upload Debug APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Video-Compressor-fixed-debug
+          name: Video-Compressor-fixed-all
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src
+          git commit -m "Fix compression bugs, clean up UI, add background service and saved settings"
+          git push
