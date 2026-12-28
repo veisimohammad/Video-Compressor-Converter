@@ -150,6 +150,13 @@
     <string name="history_summary_saved">فضای آزادشده</string>
     <string name="history_empty_title">هنوز موردی ثبت نشده</string>
     <string name="history_empty_desc">تبدیل‌های تکمیل‌شده با حجم قبل و بعد، جزئیات کدک و اشتراک‌گذاری سریع در اینجا نمایش داده می‌شوند.</string>
+    <string name="history_date_unknown">تاریخ نامشخص</string>
+    <string name="history_output_name">فایل خروجی: %1$s</string>
+    <string name="history_original_size">حجم اولیه</string>
+    <string name="history_compressed_size">حجم خروجی</string>
+    <string name="history_saved_size">صرفه‌جویی</string>
+    <string name="history_delete_entry">حذف از تاریخچه</string>
+    <string name="history_open_failed">باز کردن ویدیو ممکن نیست؛ ممکن است فایل حذف شده باشد.</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">تنظیمات</string>
