@@ -30,7 +30,7 @@ class VideoCompressionManager(context: Context) {
         videos: List<SelectedVideo>,
         settings: AppUiState,
         onProgress: (completed: Int, total: Int, currentName: String, fileProgress: Float) -> Unit,
-        onOutput: (CompressedVideo) -> Unit,
+        onOutput: suspend (CompressedVideo) -> Unit,
     ): List<CompressedVideo> {
         require(videos.isNotEmpty()) { "No input videos were selected." }
         val exporter = Media3VideoExporter(appContext)
