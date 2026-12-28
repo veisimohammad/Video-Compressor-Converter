@@ -33,6 +33,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val historyRepository = CompressionHistoryRepository(application)
 
+    private val _uiState = MutableStateFlow(
+        AppUiState(deviceCodecSupport = DeviceCodecSupport.detect()),
+    )
+    val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
+
     init {
         viewModelScope.launch {
             historyRepository.entries.collect { entries ->
@@ -41,10 +46,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _uiState = MutableStateFlow(
-        AppUiState(deviceCodecSupport = DeviceCodecSupport.detect()),
-    )
-    val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
     private var compressionJob: Job? = null
 
     fun loadDeviceVideos(context: Context) {
