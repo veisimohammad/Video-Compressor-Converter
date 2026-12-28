@@ -320,6 +320,19 @@ fun VideoCompressorApp(
                         HistoryScreen(
                             uiState = uiState,
                             onOpenConfigure = { navController.navigate(AppRoutes.CONFIGURE) },
+                            onOpenOutput = { outputUri ->
+                                try {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW).apply {
+                                            setDataAndType(Uri.parse(outputUri), "video/mp4")
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        },
+                                    )
+                                } catch (_: Exception) {
+                                    viewModel.showMessage(R.string.history_open_failed)
+                                }
+                            },
+                            onDeleteEntry = viewModel::deleteHistoryEntry,
                         )
                     }
                     composable(AppRoutes.SETTINGS) {
