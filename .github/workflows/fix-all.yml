@@ -129,7 +129,7 @@ jobs:
           git apply --index /tmp/update.patch
           sed -i -E 's/(minSdk[[:space:]]*=[[:space:]]*)[0-9]+/\124/' app/build.gradle.kts
           grep -nE 'minSdk[[:space:]]*=' app/build.gradle.kts
-          grep -q '^import com.example.R
+          grep -q '^import com.example.R$' app/src/main/java/com/example/ui/VideoCompressorApp.kt || sed -i '/^package com.example.ui$/a\import com.example.R' app/src/main/java/com/example/ui/VideoCompressorApp.kt
       - name: Add font weights
         run: |
           for w in Medium SemiBold Bold; do
