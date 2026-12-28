@@ -1,9 +1,10 @@
 package com.example.ui.state
 
+import android.app.Application
 import android.content.Context
 import android.content.ContentUris
 import android.provider.MediaStore
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
 import com.example.media.VideoCompressionManager
@@ -28,7 +29,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainViewModel : ViewModel() {
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val historyRepository = CompressionHistoryRepository(application)
+
+    init {
+        viewModelScope.launch {
+            historyRepository.entries.collect { entries ->
+                _uiState.update { it.copy(historyEntries = entries) }
+            }
+        }
+    }
 
     private val _uiState = MutableStateFlow(
         AppUiState(deviceCodecSupport = DeviceCodecSupport.detect()),
@@ -142,6 +153,8 @@ class MainViewModel : ViewModel() {
                         }
                     },
                     onOutput = { output ->
+                        // Persist each successful output before the batch advances.
+                        historyRepository.add(output)
                         _uiState.update { state ->
                             state.copy(compressedVideos = state.compressedVideos + output)
                         }
@@ -168,6 +181,12 @@ class MainViewModel : ViewModel() {
             } finally {
                 compressionJob = null
             }
+        }
+    }
+
+    fun deleteHistoryEntry(uri: String) {
+        viewModelScope.launch {
+            historyRepository.delete(uri)
         }
     }
 
