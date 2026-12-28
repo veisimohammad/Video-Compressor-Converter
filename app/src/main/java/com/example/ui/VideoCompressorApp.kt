@@ -1,5 +1,7 @@
 package com.example.ui
 
+import com.example.R
+
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
